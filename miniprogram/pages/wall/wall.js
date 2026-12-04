@@ -32,6 +32,7 @@ Page({
     responseOriginal: "",
     responseText: "",
     showPinChange: false,
+    keyboardHeight: 0,
   },
 
   onLoad() {
@@ -46,6 +47,14 @@ Page({
     journalSync.syncNow().then(() => this.refreshAll()).catch(() => {});
   },
 
+  onHide() {
+    const patch = {};
+    if (this.data.keyboardHeight) patch.keyboardHeight = 0;
+    if (this.data.showEntryEditor && this.entryDraft !== undefined) patch.entryText = this.entryDraft;
+    if (this.data.showResponse && this.responseDraft !== undefined) patch.responseText = this.responseDraft;
+    if (Object.keys(patch).length) this.setData(patch);
+  },
+
   onRoleChange(event) {
     this.closePrivateSheets();
     changeRole(this, event.detail.role);
@@ -54,6 +63,7 @@ Page({
   },
 
   closePrivateSheets() {
+    if (wx.hideKeyboard) wx.hideKeyboard();
     this.entryDraft = "";
     this.responseDraft = "";
     this.setData({
@@ -65,6 +75,7 @@ Page({
       responseEntryId: "",
       responseOriginal: "",
       responseText: "",
+      keyboardHeight: 0,
     });
   },
 
@@ -127,7 +138,14 @@ Page({
   setEntryForm(form) {
     const moodIndex = Math.max(0, moodOptions.findIndex((mood) => mood.value === form.mood));
     this.entryDraft = form.text || "";
-    this.setData({ entryForm: form, entryText: form.text || "", moodIndex, showEntryEditor: true });
+    this.setData({
+      entryForm: form,
+      entryText: form.text || "",
+      moodIndex,
+      keyboardHeight: 0,
+      showEntryEditor: false,
+    });
+    wx.nextTick(() => this.setData({ showEntryEditor: true }));
   },
 
   openComposer(event) {
@@ -145,24 +163,56 @@ Page({
   },
 
   closeEntryEditor() {
-    this.setData({ showEntryEditor: false });
+    if (wx.hideKeyboard) wx.hideKeyboard();
+    this.setData({ showEntryEditor: false, keyboardHeight: 0 });
   },
 
   onEntryDraft(event) {
     this.entryDraft = event.detail.value;
   },
 
+  onEntryBlur(event) {
+    this.entryDraft = event.detail.value;
+    this.setData({ entryText: event.detail.value, keyboardHeight: 0 });
+  },
+
+  onKeyboardFocus(event) {
+    const height = Number(event && event.detail ? event.detail.height : 0);
+    const next = Number.isFinite(height) ? Math.round(height) : 0;
+    if (next > 0 && next !== this.data.keyboardHeight) this.setData({ keyboardHeight: next });
+  },
+
+  onKeyboardHeightChange(event) {
+    const height = Number(event && event.detail ? event.detail.height : 0);
+    const next = Number.isFinite(height) ? Math.round(height) : 0;
+    if (next !== this.data.keyboardHeight) this.setData({ keyboardHeight: next > 0 ? next : 0 });
+  },
+
   selectEntryType(event) {
-    this.setData({ "entryForm.type": event.currentTarget.dataset.type });
+    this.setData({
+      "entryForm.type": event.currentTarget.dataset.type,
+      entryText: this.entryDraft !== undefined ? this.entryDraft : this.data.entryText,
+      keyboardHeight: 0,
+    });
   },
 
   selectMood(event) {
     const mood = moodOptions[Number(event.detail.value)];
-    this.setData({ moodIndex: Number(event.detail.value), "entryForm.mood": mood.value, "entryForm.moodLabel": mood.label });
+    this.setData({
+      moodIndex: Number(event.detail.value),
+      "entryForm.mood": mood.value,
+      "entryForm.moodLabel": mood.label,
+      entryText: this.entryDraft !== undefined ? this.entryDraft : this.data.entryText,
+      keyboardHeight: 0,
+    });
   },
 
   selectExpectation(event) {
-    this.setData({ "entryForm.expectation": event.currentTarget.dataset.value });
+    this.setData({
+      "entryForm.expectation": event.currentTarget.dataset.value,
+      entryText: this.entryDraft !== undefined ? this.entryDraft : this.data.entryText,
+      keyboardHeight: 0,
+    });
   },
 
   saveEntry() {
@@ -184,7 +234,8 @@ Page({
       state.entries.unshift({ id: store.createId("entry"), type: form.type, text, mood: form.type === "step" ? "calm" : form.mood, visibility, expectation, createdAt: now, updatedAt: now, momResponse: "", routeStageId: "" });
     }
     if (!store.saveState(state)) return;
-    this.setData({ showEntryEditor: false, wallTab: "entries", activeFilter: "all" });
+    if (wx.hideKeyboard) wx.hideKeyboard();
+    this.setData({ showEntryEditor: false, keyboardHeight: 0, wallTab: "entries", activeFilter: "all" });
     this.renderEntries(state);
     wx.showToast({ title: visibility === "private" ? "已保存，仅自己可见" : "已保存，并和妈妈分享", icon: "none", duration: 2200 });
   },
@@ -197,7 +248,14 @@ Page({
     if (action === "edit" && this.data.role === "child") return this.openEntryById(id);
     if (action === "respond" && this.data.role === "mom" && entry.visibility === "shared") {
       this.responseDraft = entry.momResponse || "";
-      this.setData({ showResponse: true, responseEntryId: id, responseOriginal: entry.text, responseText: entry.momResponse });
+      this.setData({
+        responseEntryId: id,
+        responseOriginal: entry.text,
+        responseText: entry.momResponse || "",
+        keyboardHeight: 0,
+        showResponse: false,
+      });
+      wx.nextTick(() => this.setData({ showResponse: true }));
       return;
     }
     if (action === "delete" && this.data.role === "child") {
@@ -210,7 +268,8 @@ Page({
           if (!result.confirm) return;
           const latest = store.loadState();
           latest.entries = latest.entries.filter((item) => item.id !== id);
-          store.saveState(latest);
+          if (!store.saveState(latest)) return;
+          journalSync.markEntryDeleted(id);
           this.renderEntries(latest);
         },
       });
@@ -218,11 +277,17 @@ Page({
   },
 
   closeResponse() {
-    this.setData({ showResponse: false });
+    if (wx.hideKeyboard) wx.hideKeyboard();
+    this.setData({ showResponse: false, keyboardHeight: 0 });
   },
 
   onResponseDraft(event) {
     this.responseDraft = event.detail.value;
+  },
+
+  onResponseBlur(event) {
+    this.responseDraft = event.detail.value;
+    this.setData({ responseText: event.detail.value, keyboardHeight: 0 });
   },
 
   saveResponse() {
@@ -238,7 +303,8 @@ Page({
     entry.momResponse = responseText;
     entry.updatedAt = new Date().toISOString();
     if (!store.saveState(state)) return;
-    this.setData({ showResponse: false });
+    if (wx.hideKeyboard) wx.hideKeyboard();
+    this.setData({ showResponse: false, keyboardHeight: 0 });
     this.renderEntries(state);
     wx.showToast({ title: "回应已留给她", icon: "none" });
   },
@@ -254,7 +320,7 @@ Page({
 
   onPinChanged() {
     this.setData({ showPinChange: false });
-    wx.showToast({ title: "PIN 已更新，只有你知道", icon: "none" });
+    wx.showToast({ title: "密码锁已更新，只有你知道", icon: "none" });
   },
 
   clearPersonal() {

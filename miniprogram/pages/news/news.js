@@ -15,14 +15,15 @@ function withCategoryClass(items) {
 }
 
 const initialFeed = newsRepo.getInitialFeed();
+const initialCampusNews = withCategoryClass(initialFeed.items.filter((item) => item.category === "校园生活"));
 
 Page({
   data: {
     role: "mom",
     filters: ["全部", "校园生活", "讲座活动", "科研故事", "招生信息"],
-    activeFilter: "全部",
+    activeFilter: "校园生活",
     allNews: withCategoryClass(initialFeed.items),
-    filteredNews: withCategoryClass(initialFeed.items),
+    filteredNews: initialCampusNews,
     snapshotLabel: initialFeed.snapshotLabel,
     feedState: initialFeed.state,
     resources,

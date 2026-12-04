@@ -27,20 +27,20 @@
     <view wx:if="{{entries.length === 0}}" class="empty-state">{{role === 'mom' ? '她主动分享的内容会出现在这里。没有展示的内容，不需要追问。' : '还没有留下内容。第一句，不需要写得很好。'}}</view>
   </view>
   <view wx:if="{{role === 'child'}}" class="data-note">
-    <button bindtap="openPinChange">修改孩子视角 PIN</button>
+    <button bindtap="openPinChange">修改密码锁</button>
     <button bindtap="clearPersonal">清空留言与收藏</button>
   </view>
 </view>
 
-<view wx:if="{{showEntryEditor}}" class="sheet-mask" bindtap="closeEntryEditor"><view class="sheet" catchtap="noop"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeEntryEditor">×</button><text class="sheet-kicker">不用把每句话写得漂亮</text><text class="sheet-title">{{entryForm.type === 'step' ? '保存今天的一小步' : '随便说说'}}</text>
+<view wx:if="{{showEntryEditor}}" class="sheet-mask" style="bottom: {{keyboardHeight}}px;" bindtap="closeEntryEditor"><view class="sheet" catchtap="noop" style="max-height: calc(88vh - {{keyboardHeight}}px);"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeEntryEditor">×</button><text class="sheet-kicker">不用把每句话写得漂亮</text><text class="sheet-title">{{entryForm.type === 'step' ? '保存今天的一小步' : '随便说说'}}</text>
   <text class="form-field">这是一条</text><view class="choice-row"><button class="choice-pill {{entryForm.type === 'step' ? 'active' : ''}}" data-type="step" bindtap="selectEntryType">今天的一小步</button><button class="choice-pill {{entryForm.type === 'mood' ? 'active' : ''}}" data-type="mood" bindtap="selectEntryType">随便说说</button></view>
-  <view class="form-field">想留下什么<textarea class="form-textarea entry-textarea" maxlength="300" placeholder="开心、委屈、累了，都可以" value="{{entryText}}" bindinput="onEntryDraft" /></view>
+  <view class="form-field">想留下什么<textarea class="form-textarea entry-textarea" maxlength="300" placeholder="开心、委屈、累了，都可以" placeholder-class="form-placeholder" value="{{entryText}}" bindinput="onEntryDraft" bindblur="onEntryBlur" fixed="{{true}}" show-confirm-bar="{{false}}" adjust-position="{{false}}" cursor-spacing="100" bindfocus="onKeyboardFocus" bindkeyboardheightchange="onKeyboardHeightChange" /></view>
   <view wx:if="{{entryForm.type === 'mood'}}" class="form-field">此刻的心情<picker class="form-picker" mode="selector" range="{{moodOptions}}" range-key="label" value="{{moodIndex}}" bindchange="selectMood"><view>{{entryForm.moodLabel}} ▾</view></picker></view>
   <text class="form-field">希望这句话怎样被对待</text><view class="choice-row"><button class="choice-pill {{entryForm.expectation === 'record' ? 'active' : ''}}" data-value="record" bindtap="selectExpectation">只想放在这里</button><button class="choice-pill {{entryForm.expectation === 'listen' ? 'active' : ''}}" data-value="listen" bindtap="selectExpectation">想听妈妈说一句</button></view>
   <text class="form-hint">{{entryForm.expectation === 'listen' ? '会出现在妈妈视角，她可以回应。' : '只留在自己这里，妈妈视角不会出现。'}}</text>
   <button class="primary-button" bindtap="saveEntry">保存这句真话<text>→</text></button>
 </view></view>
 
-<view wx:if="{{showResponse}}" class="sheet-mask" bindtap="closeResponse"><view class="sheet" catchtap="noop"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeResponse">×</button><text class="sheet-kicker">先回应感受，不急着讲道理</text><text class="sheet-title">给她留一句话</text><text class="response-original">她写的是：“{{responseOriginal}}”</text><view class="form-field">妈妈的回应<textarea class="form-textarea" maxlength="200" placeholder="比如：我看见你了，不用马上振作。" value="{{responseText}}" bindinput="onResponseDraft" /></view><button class="primary-button" bindtap="saveResponse">把这句话留给她<text>→</text></button></view></view>
+<view wx:if="{{showResponse}}" class="sheet-mask" style="bottom: {{keyboardHeight}}px;" bindtap="closeResponse"><view class="sheet" catchtap="noop" style="max-height: calc(88vh - {{keyboardHeight}}px);"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeResponse">×</button><text class="sheet-kicker">先回应感受，不急着讲道理</text><text class="sheet-title">给她留一句话</text><text class="response-original">她写的是：“{{responseOriginal}}”</text><view class="form-field">妈妈的回应<textarea class="form-textarea" maxlength="200" placeholder="比如：我看见你了，不用马上振作。" placeholder-class="form-placeholder" value="{{responseText}}" bindinput="onResponseDraft" bindblur="onResponseBlur" fixed="{{true}}" show-confirm-bar="{{false}}" adjust-position="{{false}}" cursor-spacing="100" bindfocus="onKeyboardFocus" bindkeyboardheightchange="onKeyboardHeightChange" /></view><button class="primary-button" bindtap="saveResponse">把这句话留给她<text>→</text></button></view></view>
 
 <child-lock wx:if="{{showPinChange}}" mode="change" bind:success="onPinChanged" bind:close="closePinChange" />

@@ -21,7 +21,7 @@ const STAGE_TEXT = {
   unlock: { title: "欢迎回来", hint: "输入 4 位数字，回到你的小空间。" },
   setNew: { title: "先留一把小钥匙", hint: "设一个 4 位数字，只有你知道。" },
   setConfirm: { title: "再确认一次", hint: "把刚才的数字再输一遍。" },
-  changeCurrent: { title: "修改孩子视角 PIN", hint: "先输入现在的 4 位数字。" },
+  changeCurrent: { title: "修改密码锁", hint: "先输入现在的 4 位数字。" },
   changeNew: { title: "换一个新数字", hint: "输入新的 4 位数字。" },
   changeConfirm: { title: "再确认一次", hint: "把新的数字再输一遍。" },
   offline: { title: "还差一点网络", hint: "" },
@@ -70,12 +70,12 @@ Component({
           if (!this._active || token !== this.startToken) return;
           if (this.properties.mode === "change") {
             if (!info.online) {
-              this.showOffline("修改 PIN 需要联网，等网络稳定后再试。");
+              this.showOffline("修改密码锁需要联网，等网络稳定后再试。");
               return;
             }
             if (!info.hasPin) {
               this.setStage("unavailable");
-              this.setData({ message: "还没有设置 PIN，先进入孩子视角设一个。" });
+              this.setData({ message: "还没有设置密码锁，先回妈妈视角再进来设置。" });
               return;
             }
             this.beginStage("changeCurrent");
@@ -89,12 +89,12 @@ Component({
             this.setStage("setNew");
             return;
           }
-          this.showOffline("第一次设置 PIN 需要联网，等网络稳定后再试。");
+          this.showOffline("第一次设置密码锁需要联网，等网络稳定后再试。");
         })
         .catch(() => {
           if (!this._active || token !== this.startToken) return;
           if (childLock.hasVerifier()) this.beginStage("unlock");
-          else this.showOffline("第一次设置 PIN 需要联网，等网络稳定后再试。");
+          else this.showOffline("第一次设置密码锁需要联网，等网络稳定后再试。");
         });
     },
 
@@ -236,19 +236,19 @@ Component({
           this.setData({ busy: false, digits: "" });
           if (code === "PIN_ALREADY_SET") {
             this.setStage("unlock");
-            this.setData({ message: "这个空间已经有 PIN 了，请输入原来的数字。" });
+            this.setData({ message: "这个空间已经有密码锁了，请输入原来的数字。" });
             journalSync.ensureLockInfo().catch(() => {});
             return;
           }
           if (code === "PIN_MISMATCH") {
             this.setStage("changeCurrent");
-            this.setData({ message: "原来的 PIN 好像变了，请用新的数字再试。" });
+            this.setData({ message: "原来的密码好像变了，请用新的数字再试。" });
             journalSync.ensureLockInfo().catch(() => {});
             return;
           }
           if (code === "PIN_NOT_SET") {
             this.setStage("unavailable");
-            this.setData({ message: "还没有设置 PIN，先进入孩子视角设一个。" });
+            this.setData({ message: "还没有设置密码锁，先回妈妈视角再进来设置。" });
             return;
           }
           if (code === "PIN_LOCKED") {

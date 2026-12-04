@@ -30,6 +30,7 @@ function defaultMeta() {
     hydrated: false,
     migrating: false,
     lastSyncedAt: 0,
+    pendingDeletes: [],
   };
 }
 
@@ -47,6 +48,9 @@ function readMeta() {
       hydrated: Boolean(raw.hydrated),
       migrating: Boolean(raw.migrating),
       lastSyncedAt: rev(raw.lastSyncedAt),
+      pendingDeletes: Array.isArray(raw.pendingDeletes)
+        ? [...new Set(raw.pendingDeletes.filter((id) => typeof id === "string" && id))].slice(-200)
+        : [],
     };
   } catch (error) {
     return defaultMeta();
@@ -520,6 +524,20 @@ async function doFlush() {
   const snapshot = store.loadState();
   const seq = saveSeq;
   const operations = diffStates(baseline, snapshot);
+  const hasClear = operations.some((operation) => operation.action === "clearEntries");
+  const pending = meta.pendingDeletes.slice();
+
+  // 单条删除可能不在基线里（基线滞后/缺失），也显式补一个 deleteEntry，
+  // 让云端按 id 清掉留言和对应的妈妈回应。
+  if (!hasClear) {
+    pending.forEach((entryId) => {
+      const alreadyQueued = operations.some(
+        (operation) => operation.action === "deleteEntry" && operation.payload.entryId === entryId
+      );
+      if (!alreadyQueued) operations.push({ action: "deleteEntry", payload: { entryId } });
+    });
+  }
+
   if (!operations.length) {
     writeBaseline(snapshot);
     if (saveSeq === seq) meta.dirty = false;
@@ -549,6 +567,11 @@ async function doFlush() {
     }
     if (routeRevision) meta.routeRevision = rev(routeRevision);
     if (favoritesRevision) meta.favoritesRevision = rev(favoritesRevision);
+    if (hasClear) {
+      meta.pendingDeletes = [];
+    } else {
+      meta.pendingDeletes = meta.pendingDeletes.filter((entryId) => !pending.includes(entryId));
+    }
     writeBaseline(snapshot);
     if (saveSeq === seq) meta.dirty = false;
     meta.lastSyncedAt = Date.now();
@@ -739,6 +762,17 @@ function enqueue() {
   scheduleFlush();
 }
 
+function markEntryDeleted(id) {
+  if (!isEnabled() || typeof id !== "string" || !id) return;
+  if (!meta.pendingDeletes.includes(id)) {
+    meta.pendingDeletes.push(id);
+    if (meta.pendingDeletes.length > 200) meta.pendingDeletes = meta.pendingDeletes.slice(-200);
+  }
+  meta.dirty = true;
+  persistMeta();
+  scheduleFlush();
+}
+
 store.setSaveHook(enqueue);
 
 module.exports = {
@@ -746,5 +780,6 @@ module.exports = {
   syncNow,
   ensureLockInfo,
   setPin,
+  markEntryDeleted,
   diffStates,
 };

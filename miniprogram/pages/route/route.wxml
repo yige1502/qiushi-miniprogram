@@ -31,23 +31,23 @@
   <view class="policy-note"><text class="policy-title">给未来的小提醒</text><text class="policy-text">选科、学考与招生政策可能变化。路线是成长计划，不是政策结论；实际报考时请以当年浙大与浙江省教育考试院公布的信息为准。</text><button class="policy-link" bindtap="goNews">去官方资源看看 →</button></view>
 </view>
 
-<view wx:if="{{showStageEditor}}" class="sheet-mask" bindtap="closeStageEditor">
-  <view class="sheet" catchtap="noop"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeStageEditor">×</button>
+<view wx:if="{{showStageEditor}}" class="sheet-mask" style="bottom: {{keyboardHeight}}px;" bindtap="closeStageEditor">
+  <view class="sheet" catchtap="noop" style="max-height: calc(88vh - {{keyboardHeight}}px);"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeStageEditor">×</button>
     <text class="sheet-kicker">路线可以修改</text><text class="sheet-title">{{form.id ? '修改这个阶段' : '添加一个阶段'}}</text>
-    <view class="form-field">阶段名称<input class="form-input" maxlength="30" value="{{stageTitle}}" data-field="title" bindinput="onStageDraft" /></view>
+    <view class="form-field">阶段名称<input class="form-input" maxlength="30" value="{{stageTitle}}" data-field="title" bindinput="onStageDraft" bindblur="onStageBlur" fixed="{{true}}" adjust-position="{{false}}" cursor-spacing="100" bindfocus="onKeyboardFocus" bindkeyboardheightchange="onKeyboardHeightChange" /></view>
     <view class="form-field">大概时间<picker class="form-picker" mode="selector" range="{{timeOptions}}" value="{{timeIndex}}" bindchange="selectStageTime"><view class="{{form.time ? '' : 'picker-placeholder'}}">{{form.time || '选择大概时间'}} ▾</view></picker></view>
-    <view class="form-field">这一阶段想做到什么<textarea class="form-textarea" maxlength="160" value="{{stageGoal}}" data-field="goal" bindinput="onStageDraft" /></view>
-    <view class="form-field">下一小步<textarea class="form-textarea" maxlength="100" placeholder="具体到一次行动，踮踮脚能够到" value="{{stageStep}}" data-field="step" bindinput="onStageDraft" /></view>
+    <view class="form-field">这一阶段想做到什么<textarea class="form-textarea" maxlength="160" value="{{stageGoal}}" data-field="goal" bindinput="onStageDraft" bindblur="onStageBlur" fixed="{{true}}" show-confirm-bar="{{false}}" adjust-position="{{false}}" cursor-spacing="100" bindfocus="onKeyboardFocus" bindkeyboardheightchange="onKeyboardHeightChange" /></view>
+    <view class="form-field">下一小步<textarea class="form-textarea" maxlength="100" placeholder="具体到一次行动，踮踮脚能够到" placeholder-class="form-placeholder" value="{{stageStep}}" data-field="step" bindinput="onStageDraft" bindblur="onStageBlur" fixed="{{true}}" show-confirm-bar="{{false}}" adjust-position="{{false}}" cursor-spacing="100" bindfocus="onKeyboardFocus" bindkeyboardheightchange="onKeyboardHeightChange" /></view>
     <view wx:if="{{form.id}}" class="completed-check"><checkbox-group bindchange="onCompletedChange"><checkbox value="completed" checked="{{form.completed}}" color="#c73b6b" /> 这一阶段已经完成</checkbox-group></view>
     <button class="primary-button" bindtap="saveStage">保存这一阶段<text>→</text></button>
   </view>
 </view>
 
-<view wx:if="{{showSplit}}" class="sheet-mask" bindtap="closeSplit">
-  <view class="sheet" catchtap="noop"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeSplit">×</button>
+<view wx:if="{{showSplit}}" class="sheet-mask" style="bottom: {{keyboardHeight}}px;" bindtap="closeSplit">
+  <view class="sheet" catchtap="noop" style="max-height: calc(88vh - {{keyboardHeight}}px);"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeSplit">×</button>
     <text class="sheet-kicker">刚刚好，才走得久</text><text class="sheet-title">有点大，就拆小一点。</text><text class="form-hint">不是退缩，是在找一个现在就能开始的动作。</text>
     <view class="split-suggestions"><button data-mode="scope" bindtap="splitSuggestion">范围小一点<text>只选一道题或一个知识点</text></button><button data-mode="time" bindtap="splitSuggestion">时间短一点<text>先专注十分钟</text></button><button data-mode="standard" bindtap="splitSuggestion">标准具体一点<text>能讲清一个错误原因</text></button></view>
-    <view class="form-field">改成这一小步<textarea class="form-textarea" maxlength="100" value="{{splitStep}}" bindinput="onSplitDraft" /></view>
+    <view class="form-field">改成这一小步<textarea class="form-textarea" maxlength="100" value="{{splitStep}}" bindinput="onSplitDraft" bindblur="onSplitBlur" fixed="{{true}}" show-confirm-bar="{{false}}" adjust-position="{{false}}" cursor-spacing="100" bindfocus="onKeyboardFocus" bindkeyboardheightchange="onKeyboardHeightChange" /></view>
     <button class="primary-button" bindtap="saveSplit">就这样，开始一小步<text>→</text></button>
   </view>
 </view>

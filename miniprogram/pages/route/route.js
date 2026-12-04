@@ -37,6 +37,7 @@ Page({
     timeIndex: 0,
     splitStageId: "",
     splitStep: "",
+    keyboardHeight: 0,
   },
 
   onShow() {
@@ -55,6 +56,19 @@ Page({
       .catch(() => this.runRouteAction(action));
   },
 
+  onHide() {
+    const draft = this.stageDraft || {};
+    const patch = {};
+    if (this.data.keyboardHeight) patch.keyboardHeight = 0;
+    if (this.data.showStageEditor) {
+      if (draft.title !== undefined) patch.stageTitle = draft.title;
+      if (draft.goal !== undefined) patch.stageGoal = draft.goal;
+      if (draft.step !== undefined) patch.stageStep = draft.step;
+    }
+    if (this.data.showSplit && this.splitDraft !== undefined) patch.splitStep = this.splitDraft;
+    if (Object.keys(patch).length) this.setData(patch);
+  },
+
   runRouteAction(action) {
     if (!action || this.data.role !== "child") return;
     if (action.action === "add") this.openAdd();
@@ -69,6 +83,7 @@ Page({
   },
 
   closeRoleSheets() {
+    if (wx.hideKeyboard) wx.hideKeyboard();
     this.stageDraft = null;
     this.splitDraft = "";
     this.setData({
@@ -80,6 +95,7 @@ Page({
       stageStep: "",
       splitStageId: "",
       splitStep: "",
+      keyboardHeight: 0,
     });
   },
 
@@ -91,7 +107,17 @@ Page({
   openAdd() {
     if (this.data.role !== "child") return;
     this.stageDraft = { title: "", goal: "", step: "" };
-    this.setData({ form: emptyForm(), stageTitle: "", stageGoal: "", stageStep: "", timeOptions: TIME_OPTIONS, timeIndex: 0, showStageEditor: true });
+    this.setData({
+      form: emptyForm(),
+      stageTitle: "",
+      stageGoal: "",
+      stageStep: "",
+      timeOptions: TIME_OPTIONS,
+      timeIndex: 0,
+      keyboardHeight: 0,
+      showStageEditor: false,
+    });
+    wx.nextTick(() => this.setData({ showStageEditor: true }));
   },
 
   openEditorById(id) {
@@ -100,7 +126,17 @@ Page({
     this.stageDraft = { title: stage.title, goal: stage.goal, step: stage.step };
     const timeOptions = timeOptionsFor(stage.time);
     const timeIndex = Math.max(0, timeOptions.indexOf(stage.time));
-    this.setData({ form: { ...stage }, stageTitle: stage.title, stageGoal: stage.goal, stageStep: stage.step, timeOptions, timeIndex, showStageEditor: true });
+    this.setData({
+      form: { ...stage },
+      stageTitle: stage.title,
+      stageGoal: stage.goal,
+      stageStep: stage.step,
+      timeOptions,
+      timeIndex,
+      keyboardHeight: 0,
+      showStageEditor: false,
+    });
+    wx.nextTick(() => this.setData({ showStageEditor: true }));
   },
 
   openEditor(event) {
@@ -111,22 +147,62 @@ Page({
     this.stageDraft[event.currentTarget.dataset.field] = event.detail.value;
   },
 
+  onStageBlur(event) {
+    const field = event.currentTarget.dataset.field;
+    const value = event.detail.value;
+    if (this.stageDraft && field) this.stageDraft[field] = value;
+    const patch = { keyboardHeight: 0 };
+    if (field === "title") patch.stageTitle = value;
+    if (field === "goal") patch.stageGoal = value;
+    if (field === "step") patch.stageStep = value;
+    this.setData(patch);
+  },
+
+  onKeyboardFocus(event) {
+    const height = Number(event && event.detail ? event.detail.height : 0);
+    const next = Number.isFinite(height) ? Math.round(height) : 0;
+    if (next > 0 && next !== this.data.keyboardHeight) this.setData({ keyboardHeight: next });
+  },
+
+  onKeyboardHeightChange(event) {
+    const height = Number(event && event.detail ? event.detail.height : 0);
+    const next = Number.isFinite(height) ? Math.round(height) : 0;
+    if (next !== this.data.keyboardHeight) this.setData({ keyboardHeight: next > 0 ? next : 0 });
+  },
+
   selectStageTime(event) {
     const timeIndex = Number(event.detail.value) || 0;
     const time = this.data.timeOptions[timeIndex] || "";
-    this.setData({ timeIndex, "form.time": time });
+    const draft = this.stageDraft || {};
+    this.setData({
+      timeIndex,
+      "form.time": time,
+      keyboardHeight: 0,
+      stageTitle: draft.title !== undefined ? draft.title : this.data.stageTitle,
+      stageGoal: draft.goal !== undefined ? draft.goal : this.data.stageGoal,
+      stageStep: draft.step !== undefined ? draft.step : this.data.stageStep,
+    });
   },
 
   onCompletedChange(event) {
-    this.setData({ "form.completed": event.detail.value.length > 0 });
+    const draft = this.stageDraft || {};
+    this.setData({
+      "form.completed": event.detail.value.length > 0,
+      keyboardHeight: 0,
+      stageTitle: draft.title !== undefined ? draft.title : this.data.stageTitle,
+      stageGoal: draft.goal !== undefined ? draft.goal : this.data.stageGoal,
+      stageStep: draft.step !== undefined ? draft.step : this.data.stageStep,
+    });
   },
 
   closeStageEditor() {
-    this.setData({ showStageEditor: false });
+    if (wx.hideKeyboard) wx.hideKeyboard();
+    this.setData({ showStageEditor: false, keyboardHeight: 0 });
   },
 
   closeSplit() {
-    this.setData({ showSplit: false });
+    if (wx.hideKeyboard) wx.hideKeyboard();
+    this.setData({ showSplit: false, keyboardHeight: 0 });
   },
 
   noop() {},
@@ -168,7 +244,8 @@ Page({
       if (next) state.route.currentId = next.id;
     }
     if (!store.saveState(state)) return;
-    this.setData({ showStageEditor: false });
+    if (wx.hideKeyboard) wx.hideKeyboard();
+    this.setData({ showStageEditor: false, keyboardHeight: 0 });
     this.refresh();
     wx.showToast({ title: existing ? "阶段已保存" : "新阶段已添加", icon: "none" });
   },
@@ -239,11 +316,17 @@ Page({
     const stage = state.route.stages.find((item) => item.id === id);
     if (!stage || this.data.role !== "child") return;
     this.splitDraft = stage.step;
-    this.setData({ splitStageId: id, splitStep: stage.step, showSplit: true });
+    this.setData({ splitStageId: id, splitStep: stage.step, keyboardHeight: 0, showSplit: false });
+    wx.nextTick(() => this.setData({ showSplit: true }));
   },
 
   onSplitDraft(event) {
     this.splitDraft = event.detail.value;
+  },
+
+  onSplitBlur(event) {
+    this.splitDraft = event.detail.value;
+    this.setData({ splitStep: event.detail.value, keyboardHeight: 0 });
   },
 
   splitSuggestion(event) {
@@ -270,7 +353,8 @@ Page({
     stage.step = splitStep;
     stage.stepDone = false;
     if (!store.saveState(state)) return;
-    this.setData({ showSplit: false });
+    if (wx.hideKeyboard) wx.hideKeyboard();
+    this.setData({ showSplit: false, keyboardHeight: 0 });
     this.refresh();
     wx.showToast({ title: "已经拆小了，现在开始就可以", icon: "none", duration: 2200 });
   },
