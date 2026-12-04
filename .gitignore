@@ -1,1 +1,6 @@
 cloudfunctions/**/node_modules/
+
+# local-only WeChat configuration
+project.config.json
+project.private.config.json
+miniprogram/config.js

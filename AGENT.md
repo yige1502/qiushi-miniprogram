@@ -24,6 +24,15 @@ Both implement the same five tabs: 今日 (today), 路线 (route), 探索 (explo
 
 **Mini program:** open the repository root in WeChat Developer Tools (it reads `project.config.json`, whose `miniprogramRoot` is `miniprogram/`). On this machine the CLI is available at `/Applications/wechatwebdevtools.app/Contents/MacOS/cli` (`cli open --project <repo-root>`).
 
+**Local configuration (not committed):** the real WeChat AppID and cloud environment ID are deliberately kept out of git. In a fresh clone:
+
+```bash
+cp project.config.example.json project.config.json   # then set your appid
+cp miniprogram/config.example.js miniprogram/config.js # then set cloudEnv, or leave it empty for local mode
+```
+
+`project.config.json`, `project.private.config.json` and `miniprogram/config.js` are gitignored; never `git add -f` them. `README.md` has the same setup. AppID/cloudEnv are public identifiers, but keep them local per this repo's policy; real AppSecret/private keys must never be committed.
+
 There are **no** build, lint, or test commands for the two apps. The cloud functions under `cloudfunctions/` have their own `package.json` and are deployed separately from WeChat Developer Tools (云端安装依赖). `node_modules/` at the repo root is only an ad-hoc install of `miniprogram-automator` (plus its dependencies), apparently used for UI screenshots; `.mini-artifacts/` holds throwaway captures from it. Neither app imports anything from that `node_modules/`. Automation requires enabling the DevTools service port (安全设置 → 服务端口).
 
 **Cloud setup (required for mini-program sync and the child-view PIN):** in the cloud console create a `journal` collection with permission **仅管理端可读写**, then deploy `cloudfunctions/journalState` with cloud-installed dependencies. No timer trigger is needed. With `cloudEnv` configured but the collection/function missing, journal changes stay local and a toast says "云端记录还没准备好"; the first child-view PIN cannot be set because the verifier must also be stored remotely. (With `cloudEnv` left empty, the app runs fully local, including a local-only PIN with no admin recovery.) The news functions (`refreshNews`, `getNews`) are separate: deploy `refreshNews` with its timer and `getNews` for the feed.
