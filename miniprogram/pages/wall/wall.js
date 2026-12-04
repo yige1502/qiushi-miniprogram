@@ -1,5 +1,6 @@
 const { motherMessages } = require("../../utils/data");
 const store = require("../../utils/store");
+const journalSync = require("../../utils/journal-sync");
 const { syncRole, changeRole } = require("../../utils/role");
 
 const moodOptions = [
@@ -13,7 +14,7 @@ const emptyEntry = () => ({ id: "", type: "mood", text: "", mood: "tired", moodL
 
 Page({
   data: {
-    role: "child",
+    role: "mom",
     wallTab: "letters",
     currentMessage: motherMessages[0],
     favorite: false,
@@ -30,6 +31,7 @@ Page({
     responseEntryId: "",
     responseOriginal: "",
     responseText: "",
+    showPinChange: false,
   },
 
   onLoad() {
@@ -37,14 +39,33 @@ Page({
   },
 
   onShow() {
-    syncRole(this);
+    const previousRole = this.data.role;
+    const role = syncRole(this);
+    if (previousRole !== role) this.closePrivateSheets();
     this.refreshAll();
+    journalSync.syncNow().then(() => this.refreshAll()).catch(() => {});
   },
 
   onRoleChange(event) {
+    this.closePrivateSheets();
     changeRole(this, event.detail.role);
     this.refreshAll();
     wx.showToast({ title: this.data.role === "mom" ? "妈妈视角：私密留言已隐藏" : "孩子视角：私密留言仍在这里", icon: "none", duration: 2200 });
+  },
+
+  closePrivateSheets() {
+    this.entryDraft = "";
+    this.responseDraft = "";
+    this.setData({
+      showEntryEditor: false,
+      showResponse: false,
+      showPinChange: false,
+      entryForm: emptyEntry(),
+      entryText: "",
+      responseEntryId: "",
+      responseOriginal: "",
+      responseText: "",
+    });
   },
 
   refreshAll() {
@@ -222,7 +243,22 @@ Page({
     wx.showToast({ title: "回应已留给她", icon: "none" });
   },
 
+  openPinChange() {
+    if (this.data.role !== "child") return;
+    this.setData({ showPinChange: true });
+  },
+
+  closePinChange() {
+    this.setData({ showPinChange: false });
+  },
+
+  onPinChanged() {
+    this.setData({ showPinChange: false });
+    wx.showToast({ title: "PIN 已更新，只有你知道", icon: "none" });
+  },
+
   clearPersonal() {
+    if (this.data.role !== "child") return;
     wx.showModal({
       title: "清空留言与收藏？",
       content: "所有留言、妈妈的回应和收藏都会被删除，路线保持不变。",

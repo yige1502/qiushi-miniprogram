@@ -10,3 +10,4 @@
     </button>
   </view>
 </view>
+<child-lock wx:if="{{showLock}}" bind:success="onLockSuccess" bind:close="onLockClose" />

@@ -18,7 +18,7 @@ const initialFeed = newsRepo.getInitialFeed();
 
 Page({
   data: {
-    role: "child",
+    role: "mom",
     filters: ["全部", "校园生活", "讲座活动", "科研故事", "招生信息"],
     activeFilter: "全部",
     allNews: withCategoryClass(initialFeed.items),

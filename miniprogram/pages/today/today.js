@@ -1,6 +1,7 @@
 const { fragments } = require("../../utils/data");
 const newsRepo = require("../../utils/news");
 const store = require("../../utils/store");
+const journalSync = require("../../utils/journal-sync");
 const { syncRole, changeRole } = require("../../utils/role");
 
 const initialFeed = newsRepo.getInitialFeed();
@@ -8,7 +9,7 @@ const initialFeatured = initialFeed.items.find((item) => item.featured) || initi
 
 Page({
   data: {
-    role: "child",
+    role: "mom",
     date: "",
     stage: null,
     fragment: fragments[0],
@@ -29,6 +30,7 @@ Page({
     syncRole(this);
     this.refreshGoal();
     this.refreshFeatured();
+    journalSync.syncNow().then(() => this.refreshGoal()).catch(() => {});
   },
 
   onRoleChange(event) {
@@ -61,6 +63,7 @@ Page({
   },
 
   openRouteAction(event) {
+    if (this.data.role !== "child") return;
     const action = event.currentTarget.dataset.action;
     getApp().globalData.routeAction = { action, id: this.data.stage ? this.data.stage.id : null };
     wx.switchTab({ url: "/pages/route/route" });

@@ -1,1 +1,7 @@
-{ "usingComponents": { "app-header": "/components/app-header/index" }, "navigationBarTitleText": "留言墙" }
+{
+  "usingComponents": {
+    "app-header": "/components/app-header/index",
+    "child-lock": "/components/child-lock/index"
+  },
+  "navigationBarTitleText": "留言墙"
+}

@@ -4,7 +4,7 @@ const { copyOfficialLink } = require("../../utils/link");
 
 Page({
   data: {
-    role: "child",
+    role: "mom",
     currentTab: "campus",
     campuses: campuses.map((campus) => ({ ...campus })),
     people,

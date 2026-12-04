@@ -1,0 +1,28 @@
+view, text, button { box-sizing: border-box; }
+button { margin: 0; padding: 0; line-height: 1.4; background: transparent; }
+button::after { border: 0; }
+
+.lock-mask { position: fixed; z-index: 3000; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: flex-end; background: rgba(70, 34, 47, .45); }
+.lock-sheet { position: relative; width: 100%; max-height: 92vh; padding: 48rpx 40rpx calc(32rpx + env(safe-area-inset-bottom)); overflow-y: auto; text-align: center; background: #fff9f4; border-radius: 44rpx 44rpx 0 0; }
+.lock-grabber { position: absolute; top: 18rpx; left: 50%; width: 68rpx; height: 6rpx; margin-left: -34rpx; background: #dbc8cf; border-radius: 4rpx; }
+.lock-close { position: absolute; z-index: 2; top: 26rpx; right: 28rpx; display: flex; align-items: center; justify-content: center; width: 68rpx; height: 68rpx; color: #6d4b58; font-size: 38rpx; background: #f2e6ea; border-radius: 50%; }
+.lock-close[disabled] { opacity: .4; }
+.lock-kicker { display: block; margin-bottom: 16rpx; color: #c73b6b; font-size: 19rpx; font-weight: 600; letter-spacing: 2rpx; }
+.lock-title { display: block; margin: 0 60rpx 14rpx; color: #46222f; font-size: 40rpx; font-weight: 700; line-height: 1.45; }
+.pin-hint { display: block; min-height: 34rpx; color: #856d77; font-size: 21rpx; line-height: 1.7; }
+.pin-dots { display: flex; justify-content: center; margin: 34rpx 0 16rpx; }
+.pin-dot { width: 30rpx; height: 30rpx; margin: 0 14rpx; background: #fff; border: 2rpx solid rgba(199, 59, 107, .3); border-radius: 50%; }
+.pin-dot.filled { background: #c73b6b; border-color: #c73b6b; }
+.pin-message { display: block; min-height: 44rpx; margin-bottom: 10rpx; color: #a62e56; font-size: 20rpx; line-height: 1.7; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16rpx; margin-top: 10rpx; }
+.key { display: flex; align-items: center; justify-content: center; min-height: 96rpx; color: #46222f; font-size: 34rpx; font-weight: 600; background: #fff; border-radius: 24rpx; box-shadow: 0 10rpx 24rpx -16rpx rgba(70, 34, 47, .3); }
+.key:active { background: #ffe9f0; }
+.key.back { color: #a62e56; font-size: 30rpx; background: #fff1f5; }
+.key.ghost { visibility: hidden; background: transparent; box-shadow: none; }
+.lock-extra { margin-top: 24rpx; }
+.soft-button { display: inline-flex; align-items: center; justify-content: center; min-height: 80rpx; padding: 0 34rpx; color: #a62e56; font-size: 22rpx; font-weight: 600; background: #ffe9f0; border-radius: 40rpx; }
+.checking-text { color: #856d77; font-size: 20rpx; }
+@media (max-width: 340px) {
+  .key { min-height: 86rpx; }
+  .lock-title { font-size: 36rpx; }
+}

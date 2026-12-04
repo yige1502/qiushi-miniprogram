@@ -26,7 +26,10 @@
     </view>
     <view wx:if="{{entries.length === 0}}" class="empty-state">{{role === 'mom' ? '她主动分享的内容会出现在这里。没有展示的内容，不需要追问。' : '还没有留下内容。第一句，不需要写得很好。'}}</view>
   </view>
-  <view class="data-note"><button bindtap="clearPersonal">清空留言与收藏</button></view>
+  <view wx:if="{{role === 'child'}}" class="data-note">
+    <button bindtap="openPinChange">修改孩子视角 PIN</button>
+    <button bindtap="clearPersonal">清空留言与收藏</button>
+  </view>
 </view>
 
 <view wx:if="{{showEntryEditor}}" class="sheet-mask" bindtap="closeEntryEditor"><view class="sheet" catchtap="noop"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeEntryEditor">×</button><text class="sheet-kicker">不用把每句话写得漂亮</text><text class="sheet-title">{{entryForm.type === 'step' ? '保存今天的一小步' : '随便说说'}}</text>
@@ -39,3 +42,5 @@
 </view></view>
 
 <view wx:if="{{showResponse}}" class="sheet-mask" bindtap="closeResponse"><view class="sheet" catchtap="noop"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeResponse">×</button><text class="sheet-kicker">先回应感受，不急着讲道理</text><text class="sheet-title">给她留一句话</text><text class="response-original">她写的是：“{{responseOriginal}}”</text><view class="form-field">妈妈的回应<textarea class="form-textarea" maxlength="200" placeholder="比如：我看见你了，不用马上振作。" value="{{responseText}}" bindinput="onResponseDraft" /></view><button class="primary-button" bindtap="saveResponse">把这句话留给她<text>→</text></button></view></view>
+
+<child-lock wx:if="{{showPinChange}}" mode="change" bind:success="onPinChanged" bind:close="closePinChange" />

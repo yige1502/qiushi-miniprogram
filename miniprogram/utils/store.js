@@ -75,13 +75,43 @@ function loadState() {
   }
 }
 
+let saveHook = null;
+
+function setSaveHook(hook) {
+  saveHook = typeof hook === "function" ? hook : null;
+}
+
+function copyState(state) {
+  try {
+    return JSON.parse(JSON.stringify(state));
+  } catch (error) {
+    return state;
+  }
+}
+
 function saveState(state) {
   try {
     wx.setStorageSync(STORAGE_KEY, state);
-    return true;
   } catch (error) {
     wx.showToast({ title: "暂时无法保存，请检查存储空间", icon: "none" });
     return false;
+  }
+  if (saveHook) {
+    try {
+      saveHook(copyState(state));
+    } catch (error) {}
+  }
+  return true;
+}
+
+// 云端内容应用时只写本地，不触发上传钩子。
+function writeLocalState(state) {
+  const normalized = normalizeState(state);
+  try {
+    wx.setStorageSync(STORAGE_KEY, normalized);
+    return normalized;
+  } catch (error) {
+    return null;
   }
 }
 
@@ -99,4 +129,16 @@ function formatEntryDate(value) {
   return `${date.getMonth() + 1}/${date.getDate()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-module.exports = { STORAGE_KEY, defaultRoute, getDefaultState, loadState, saveState, createId, currentStage, formatEntryDate };
+module.exports = {
+  STORAGE_KEY,
+  defaultRoute,
+  getDefaultState,
+  normalizeState,
+  loadState,
+  saveState,
+  setSaveHook,
+  writeLocalState,
+  createId,
+  currentStage,
+  formatEntryDate,
+};

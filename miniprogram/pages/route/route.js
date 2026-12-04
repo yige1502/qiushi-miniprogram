@@ -1,4 +1,5 @@
 const store = require("../../utils/store");
+const journalSync = require("../../utils/journal-sync");
 const { syncRole, changeRole } = require("../../utils/role");
 
 const emptyForm = () => ({ id: "", title: "", time: "", goal: "", step: "", completed: false });
@@ -23,7 +24,7 @@ function stageTimeRank(time) {
 
 Page({
   data: {
-    role: "child",
+    role: "mom",
     stages: [],
     currentId: null,
     showStageEditor: false,
@@ -39,19 +40,47 @@ Page({
   },
 
   onShow() {
-    syncRole(this);
+    const previousRole = this.data.role;
+    const role = syncRole(this);
+    if (previousRole !== role) this.closeRoleSheets();
     this.refresh();
     const action = getApp().globalData.routeAction;
     getApp().globalData.routeAction = null;
-    if (action && this.data.role === "child") {
-      if (action.action === "add") this.openAdd();
-      if (action.action === "edit" && action.id) this.openEditorById(action.id);
-      if (action.action === "split" && action.id) this.openSplitById(action.id);
-    }
+    journalSync
+      .syncNow()
+      .then(() => {
+        this.refresh();
+        this.runRouteAction(action);
+      })
+      .catch(() => this.runRouteAction(action));
+  },
+
+  runRouteAction(action) {
+    if (!action || this.data.role !== "child") return;
+    if (action.action === "add") this.openAdd();
+    if (action.action === "edit" && action.id) this.openEditorById(action.id);
+    if (action.action === "split" && action.id) this.openSplitById(action.id);
   },
 
   onRoleChange(event) {
+    this.closeRoleSheets();
     changeRole(this, event.detail.role);
+    this.refresh();
+  },
+
+  closeRoleSheets() {
+    this.stageDraft = null;
+    this.splitDraft = "";
+    this.setData({
+      showStageEditor: false,
+      showSplit: false,
+      form: emptyForm(),
+      stageTitle: "",
+      stageGoal: "",
+      stageStep: "",
+      splitStageId: "",
+      splitStep: "",
+    });
   },
 
   refresh() {

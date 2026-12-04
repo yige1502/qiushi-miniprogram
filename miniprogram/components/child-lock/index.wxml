@@ -1,0 +1,25 @@
+<view class="lock-mask" bindtap="onMaskTap">
+  <view class="lock-sheet" catchtap="noop">
+    <view class="lock-grabber"></view>
+    <button class="lock-close" bindtap="onClose" disabled="{{busy}}">×</button>
+    <text class="lock-kicker">孩子视角 · 小钥匙</text>
+    <text class="lock-title">{{title}}</text>
+    <text class="pin-hint">{{hint}}</text>
+    <view class="pin-dots">
+      <view wx:for="{{dots}}" wx:key="*this" class="pin-dot {{index < digits.length ? 'filled' : ''}}"></view>
+    </view>
+    <text class="pin-message">{{message}}</text>
+    <view wx:if="{{showKeypad}}" class="keypad">
+      <block wx:for="{{keys}}" wx:key="value">
+        <view wx:if="{{item.ghost}}" class="key ghost"></view>
+        <button wx:else class="key {{item.type}}" data-key="{{item.value}}" bindtap="onKey">{{item.label}}</button>
+      </block>
+    </view>
+    <view wx:if="{{stage === 'offline'}}" class="lock-extra">
+      <button class="soft-button" bindtap="retry">再试一次</button>
+    </view>
+    <view wx:if="{{stage === 'checking'}}" class="lock-extra">
+      <text class="checking-text">正在确认…</text>
+    </view>
+  </view>
+</view>
