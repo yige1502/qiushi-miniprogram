@@ -3,7 +3,7 @@
   <text class="eyebrow">A SAFE PLACE FOR TRUE FEELINGS</text>
   <text class="page-title">这里，<text class="page-title-accent">可以留下真话。</text></text>
   <text class="section-intro">{{role === 'child' ? '开心可以保存，丧气也不需要被修改。' : '她愿意分享的内容在这里，私密内容不会出现。'}}</text>
-  <view class="role-note">{{role === 'child' ? '带锁的留言只有自己能看到。分享给谁，由你决定。' : '你正在查看妈妈视角。她未分享的留言不会出现，也不需要追问。'}}</view>
+  <view class="role-note">{{role === 'child' ? '带锁的留言只有自己能看到。想被妈妈看见时，选择“想听妈妈说一句”。' : '你正在查看妈妈视角。她未分享的留言不会出现，也不需要追问。'}}</view>
   <view class="segmented wall-tabs"><button class="segmented-item {{wallTab === 'letters' ? 'active' : ''}}" data-tab="letters" bindtap="switchWallTab">妈妈的话</button><button class="segmented-item {{wallTab === 'entries' ? 'active' : ''}}" data-tab="entries" bindtap="switchWallTab">{{role === 'child' ? '我的留言' : '她的分享'}}</button></view>
 
   <view wx:if="{{wallTab === 'letters'}}">
@@ -17,7 +17,7 @@
     <view class="filter-row wall-filters"><button wx:for="{{filters}}" wx:key="value" class="filter-chip {{activeFilter === item.value ? 'active' : ''}}" data-filter="{{item.value}}" bindtap="switchWallFilter">{{item.label}}</button></view>
     <view class="wall-list">
       <view wx:for="{{entries}}" wx:key="id" class="wall-entry {{item.type === 'mood' ? 'mood-entry' : ''}}">
-        <view class="entry-meta"><text class="entry-type">{{item.typeLabel}}</text><text>{{item.displayDate}}</text><text wx:if="{{item.demo}}" class="demo-label">示例</text></view>
+        <view class="entry-meta"><text class="entry-type">{{item.typeLabel}}</text><text>{{item.displayDate}}</text></view>
         <text class="entry-text">{{item.text}}</text>
         <view wx:if="{{item.shared && item.expectation === 'listen' && !item.momResponse}}" class="entry-request">{{role === 'mom' ? '她想听你说一句。先回应感受，不急着讲道理。' : '已和妈妈分享，想听她说一句。'}}</view>
         <view class="entry-bottom"><text class="privacy-badge">{{role === 'mom' ? '她主动分享的' : item.shared ? '已和妈妈分享' : '仅自己可见'}}</text><view class="entry-actions"><block wx:if="{{role === 'child'}}"><button data-action="edit" data-id="{{item.id}}" bindtap="onEntryAction">编辑</button><button data-action="delete" data-id="{{item.id}}" bindtap="onEntryAction">删除</button></block><button wx:else class="respond-button" data-action="respond" data-id="{{item.id}}" bindtap="onEntryAction">{{item.momResponse ? '修改回应' : '留一句话'}}</button></view></view>
@@ -26,17 +26,16 @@
     </view>
     <view wx:if="{{entries.length === 0}}" class="empty-state">{{role === 'mom' ? '她主动分享的内容会出现在这里。没有展示的内容，不需要追问。' : '还没有留下内容。第一句，不需要写得很好。'}}</view>
   </view>
-  <view class="demo-data-note"><text>路线、收藏与留言只保存在本机小程序存储中。</text><button bindtap="openDataSettings">演示数据设置</button></view>
+  <view class="data-note"><button bindtap="clearPersonal">清空留言与收藏</button></view>
 </view>
 
-<view wx:if="{{showEntryEditor}}" class="sheet-mask" bindtap="closeEntryEditor" catchtouchmove="noop"><view class="sheet" catchtap="noop"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeEntryEditor">×</button><text class="sheet-kicker">不用把每句话写得漂亮</text><text class="sheet-title">{{entryForm.type === 'step' ? '保存今天的一小步' : '随便说说'}}</text>
+<view wx:if="{{showEntryEditor}}" class="sheet-mask" bindtap="closeEntryEditor"><view class="sheet" catchtap="noop"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeEntryEditor">×</button><text class="sheet-kicker">不用把每句话写得漂亮</text><text class="sheet-title">{{entryForm.type === 'step' ? '保存今天的一小步' : '随便说说'}}</text>
   <text class="form-field">这是一条</text><view class="choice-row"><button class="choice-pill {{entryForm.type === 'step' ? 'active' : ''}}" data-type="step" bindtap="selectEntryType">今天的一小步</button><button class="choice-pill {{entryForm.type === 'mood' ? 'active' : ''}}" data-type="mood" bindtap="selectEntryType">随便说说</button></view>
-  <label class="form-field">想留下什么<textarea class="form-textarea entry-textarea" maxlength="300" placeholder="开心、委屈、累了，都可以" value="{{entryForm.text}}" bindinput="onEntryInput" /></label>
+  <view class="form-field">想留下什么<textarea class="form-textarea entry-textarea" maxlength="300" placeholder="开心、委屈、累了，都可以" value="{{entryText}}" bindinput="onEntryDraft" /></view>
   <view wx:if="{{entryForm.type === 'mood'}}" class="form-field">此刻的心情<picker class="form-picker" mode="selector" range="{{moodOptions}}" range-key="label" value="{{moodIndex}}" bindchange="selectMood"><view>{{entryForm.moodLabel}} ▾</view></picker></view>
   <text class="form-field">希望这句话怎样被对待</text><view class="choice-row"><button class="choice-pill {{entryForm.expectation === 'record' ? 'active' : ''}}" data-value="record" bindtap="selectExpectation">只想放在这里</button><button class="choice-pill {{entryForm.expectation === 'listen' ? 'active' : ''}}" data-value="listen" bindtap="selectExpectation">想听妈妈说一句</button></view>
-  <text class="form-field">谁能看到</text><button class="visibility-option {{entryForm.visibility === 'private' ? 'active' : ''}}" data-value="private" bindtap="selectVisibility"><text class="visibility-title">仅自己可见</text><text class="visibility-note">默认，妈妈视角不会出现</text></button><button class="visibility-option {{entryForm.visibility === 'shared' ? 'active' : ''}}" data-value="shared" bindtap="selectVisibility"><text class="visibility-title">和妈妈分享</text><text class="visibility-note">她可以看到并回应</text></button>
-  <text class="form-hint">{{entryForm.visibility === 'private' ? '仅自己可见：妈妈视角不会出现。Demo 使用本机存储模拟权限。' : '和妈妈分享：妈妈视角可以看到并回应。正式版需要账号与服务端权限保护。'}}</text>
+  <text class="form-hint">{{entryForm.expectation === 'listen' ? '会出现在妈妈视角，她可以回应。' : '只留在自己这里，妈妈视角不会出现。'}}</text>
   <button class="primary-button" bindtap="saveEntry">保存这句真话<text>→</text></button>
 </view></view>
 
-<view wx:if="{{showResponse}}" class="sheet-mask" bindtap="closeResponse" catchtouchmove="noop"><view class="sheet" catchtap="noop"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeResponse">×</button><text class="sheet-kicker">先回应感受，不急着讲道理</text><text class="sheet-title">给她留一句话</text><text class="response-original">她写的是：“{{responseOriginal}}”</text><label class="form-field">妈妈的回应<textarea class="form-textarea" maxlength="200" placeholder="比如：我看见你了，不用马上振作。" value="{{responseText}}" bindinput="onResponseInput" /></label><button class="primary-button" bindtap="saveResponse">把这句话留给她<text>→</text></button></view></view>
+<view wx:if="{{showResponse}}" class="sheet-mask" bindtap="closeResponse"><view class="sheet" catchtap="noop"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeResponse">×</button><text class="sheet-kicker">先回应感受，不急着讲道理</text><text class="sheet-title">给她留一句话</text><text class="response-original">她写的是：“{{responseOriginal}}”</text><view class="form-field">妈妈的回应<textarea class="form-textarea" maxlength="200" placeholder="比如：我看见你了，不用马上振作。" value="{{responseText}}" bindinput="onResponseDraft" /></view><button class="primary-button" bindtap="saveResponse">把这句话留给她<text>→</text></button></view></view>

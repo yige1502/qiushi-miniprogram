@@ -9,7 +9,7 @@ const moodOptions = [
   { value: "calm", label: "平静" },
   { value: "happy", label: "开心" },
 ];
-const emptyEntry = () => ({ id: "", type: "mood", text: "", mood: "tired", moodLabel: "有点累", expectation: "record", visibility: "private" });
+const emptyEntry = () => ({ id: "", type: "mood", text: "", mood: "tired", moodLabel: "有点累", expectation: "record" });
 
 Page({
   data: {
@@ -24,6 +24,7 @@ Page({
     moodOptions,
     moodIndex: 0,
     entryForm: emptyEntry(),
+    entryText: "",
     showEntryEditor: false,
     showResponse: false,
     responseEntryId: "",
@@ -104,7 +105,8 @@ Page({
 
   setEntryForm(form) {
     const moodIndex = Math.max(0, moodOptions.findIndex((mood) => mood.value === form.mood));
-    this.setData({ entryForm: form, moodIndex, showEntryEditor: true });
+    this.entryDraft = form.text || "";
+    this.setData({ entryForm: form, entryText: form.text || "", moodIndex, showEntryEditor: true });
   },
 
   openComposer(event) {
@@ -118,15 +120,15 @@ Page({
     const entry = state.entries.find((item) => item.id === id);
     if (!entry) return;
     const mood = moodOptions.find((item) => item.value === entry.mood) || moodOptions[3];
-    this.setEntryForm({ id: entry.id, type: entry.type, text: entry.text, mood: entry.mood, moodLabel: mood.label, expectation: entry.expectation, visibility: entry.visibility });
+    this.setEntryForm({ id: entry.id, type: entry.type, text: entry.text, mood: entry.mood, moodLabel: mood.label, expectation: entry.expectation });
   },
 
   closeEntryEditor() {
     this.setData({ showEntryEditor: false });
   },
 
-  onEntryInput(event) {
-    this.setData({ "entryForm.text": event.detail.value });
+  onEntryDraft(event) {
+    this.entryDraft = event.detail.value;
   },
 
   selectEntryType(event) {
@@ -139,34 +141,29 @@ Page({
   },
 
   selectExpectation(event) {
-    const expectation = event.currentTarget.dataset.value;
-    this.setData({ "entryForm.expectation": expectation, "entryForm.visibility": expectation === "listen" ? "shared" : this.data.entryForm.visibility });
-  },
-
-  selectVisibility(event) {
-    const visibility = event.currentTarget.dataset.value;
-    this.setData({ "entryForm.visibility": visibility, "entryForm.expectation": visibility === "private" ? "record" : this.data.entryForm.expectation });
+    this.setData({ "entryForm.expectation": event.currentTarget.dataset.value });
   },
 
   saveEntry() {
     if (this.data.role !== "child") return;
     const form = this.data.entryForm;
-    if (!form.text.trim()) {
+    const text = String(this.entryDraft !== undefined ? this.entryDraft : form.text || "").trim();
+    if (!text) {
       wx.showToast({ title: "写一句也可以，不用很完整", icon: "none" });
       return;
     }
+    const expectation = form.expectation === "listen" ? "listen" : "record";
+    const visibility = expectation === "listen" ? "shared" : "private";
     const state = store.loadState();
     const existing = state.entries.find((entry) => entry.id === form.id);
-    const visibility = form.visibility;
-    const expectation = visibility === "private" ? "record" : form.expectation;
     const now = new Date().toISOString();
     if (existing) {
-      Object.assign(existing, { type: form.type, text: form.text.trim(), mood: form.type === "step" ? "calm" : form.mood, visibility, expectation, updatedAt: now });
+      Object.assign(existing, { type: form.type, text, mood: form.type === "step" ? "calm" : form.mood, visibility, expectation, updatedAt: now });
     } else {
-      state.entries.unshift({ id: store.createId("entry"), type: form.type, text: form.text.trim(), mood: form.type === "step" ? "calm" : form.mood, visibility, expectation, createdAt: now, updatedAt: now, momResponse: "", demo: false, routeStageId: "" });
+      state.entries.unshift({ id: store.createId("entry"), type: form.type, text, mood: form.type === "step" ? "calm" : form.mood, visibility, expectation, createdAt: now, updatedAt: now, momResponse: "", routeStageId: "" });
     }
-    store.saveState(state);
-    this.setData({ showEntryEditor: false, wallTab: "entries" });
+    if (!store.saveState(state)) return;
+    this.setData({ showEntryEditor: false, wallTab: "entries", activeFilter: "all" });
     this.renderEntries(state);
     wx.showToast({ title: visibility === "private" ? "已保存，仅自己可见" : "已保存，并和妈妈分享", icon: "none", duration: 2200 });
   },
@@ -178,6 +175,7 @@ Page({
     if (!entry) return;
     if (action === "edit" && this.data.role === "child") return this.openEntryById(id);
     if (action === "respond" && this.data.role === "mom" && entry.visibility === "shared") {
+      this.responseDraft = entry.momResponse || "";
       this.setData({ showResponse: true, responseEntryId: id, responseOriginal: entry.text, responseText: entry.momResponse });
       return;
     }
@@ -202,34 +200,26 @@ Page({
     this.setData({ showResponse: false });
   },
 
-  onResponseInput(event) {
-    this.setData({ responseText: event.detail.value });
+  onResponseDraft(event) {
+    this.responseDraft = event.detail.value;
   },
 
   saveResponse() {
-    if (this.data.role !== "mom" || !this.data.responseText.trim()) {
+    if (this.data.role !== "mom") return;
+    const responseText = String(this.responseDraft !== undefined ? this.responseDraft : this.data.responseText || "").trim();
+    if (!responseText) {
       wx.showToast({ title: "写一句回应吧", icon: "none" });
       return;
     }
     const state = store.loadState();
     const entry = state.entries.find((item) => item.id === this.data.responseEntryId);
     if (!entry || entry.visibility !== "shared") return;
-    entry.momResponse = this.data.responseText.trim();
+    entry.momResponse = responseText;
     entry.updatedAt = new Date().toISOString();
-    store.saveState(state);
+    if (!store.saveState(state)) return;
     this.setData({ showResponse: false });
     this.renderEntries(state);
     wx.showToast({ title: "回应已留给她", icon: "none" });
-  },
-
-  openDataSettings() {
-    wx.showActionSheet({
-      itemList: ["清空留言与收藏", "恢复全部演示数据"],
-      success: (result) => {
-        if (result.tapIndex === 0) this.clearPersonal();
-        if (result.tapIndex === 1) this.resetAll();
-      },
-    });
   },
 
   clearPersonal() {
@@ -243,22 +233,7 @@ Page({
         const state = store.loadState();
         state.entries = [];
         state.favorites = [];
-        store.saveState(state);
-        this.refreshAll();
-      },
-    });
-  },
-
-  resetAll() {
-    wx.showModal({
-      title: "恢复全部演示数据？",
-      content: "路线、留言和收藏都会回到初始示例状态。",
-      confirmText: "恢复演示数据",
-      confirmColor: "#c73b6b",
-      success: (result) => {
-        if (!result.confirm) return;
-        store.saveState(store.getDefaultState());
-        this.motherIndex = 0;
+        if (!store.saveState(state)) return;
         this.refreshAll();
       },
     });

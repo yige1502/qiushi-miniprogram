@@ -56,7 +56,3 @@ button::after { border: 0; }
 .choice-row { display: flex; flex-wrap: wrap; margin-bottom: 26rpx; }
 .choice-pill { margin: 0 14rpx 14rpx 0; padding: 18rpx 22rpx; color: var(--muted); font-size: 21rpx; background: #f4e8ec; border: 1rpx solid transparent; border-radius: 22rpx; }
 .choice-pill.active { color: var(--pink-dark); font-weight: 600; background: var(--pink-soft); border-color: rgba(199, 59, 107, .3); }
-.visibility-option { display: block; margin-bottom: 16rpx; padding: 22rpx 24rpx; background: #fff; border: 1rpx solid var(--line); border-radius: 22rpx; }
-.visibility-option.active { background: var(--pink-pale); border-color: var(--pink); }
-.visibility-title { display: block; margin-bottom: 6rpx; font-size: 23rpx; font-weight: 600; }
-.visibility-note { display: block; color: var(--muted); font-size: 18rpx; }

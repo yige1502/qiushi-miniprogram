@@ -29,6 +29,7 @@
 .campus-dot::after { position: absolute; top: 28rpx; left: 11rpx; width: 8rpx; height: 8rpx; content: ""; background: #d6c3ca; border-radius: 5rpx; }
 .campus-dot.active::after { width: 24rpx; left: 3rpx; background: #c73b6b; }
 .interaction-hint { display: block; color: #856d77; font-size: 16rpx; text-align: center; }
+.campus-credit { display: block; margin-top: 10rpx; color: #9b838e; font-size: 15rpx; text-align: center; }
 .official-link { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 84rpx; margin-top: 32rpx; padding: 0 26rpx; color: #264f75; font-size: 19rpx; text-align: left; background: #eef2f4; border-radius: 24rpx; }
 .official-link text { font-size: 17rpx; }
 .people-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20rpx; }

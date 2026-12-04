@@ -31,7 +31,6 @@
 .entry-meta { display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 18rpx; color: #856d77; font-size: 16rpx; }
 .entry-type { margin-right: 14rpx; padding: 5rpx 12rpx; color: #a62e56; background: #ffe9f0; border-radius: 12rpx; }
 .mood-entry .entry-type { color: #745c83; background: #eee5f2; }
-.demo-label { margin-left: 12rpx; padding: 3rpx 8rpx; background: #f1edef; border-radius: 7rpx; }
 .entry-text { display: block; margin-bottom: 22rpx; color: #6d4b58; font-size: 25rpx; line-height: 1.9; white-space: pre-line; }
 .entry-request { margin-bottom: 20rpx; padding: 16rpx 20rpx; color: #a62e56; font-size: 18rpx; line-height: 1.7; background: #fff1f5; border-radius: 18rpx; }
 .entry-bottom { display: flex; align-items: center; justify-content: space-between; padding-top: 18rpx; border-top: 1rpx solid rgba(112, 62, 81, .12); }
@@ -42,9 +41,8 @@
 .entry-response { margin-top: 22rpx; padding: 24rpx; background: #ffe9f0; border-radius: 22rpx 22rpx 9rpx 22rpx; }
 .response-label { display: block; margin-bottom: 10rpx; color: #a62e56; font-size: 18rpx; font-weight: 700; }
 .entry-response > text:last-child { display: block; color: #6d4b58; font-family: "Kaiti SC", "STKaiti", serif; font-size: 25rpx; line-height: 1.8; white-space: pre-line; }
-.demo-data-note { margin-top: 52rpx; padding-top: 28rpx; text-align: center; border-top: 1rpx solid rgba(112, 62, 81, .12); }
-.demo-data-note > text { display: block; color: #856d77; font-size: 17rpx; line-height: 1.7; }
-.demo-data-note button { min-height: 66rpx; color: #a62e56; font-size: 19rpx; }
+.data-note { margin-top: 52rpx; padding-top: 28rpx; text-align: center; border-top: 1rpx solid rgba(112, 62, 81, .12); }
+.data-note button { min-height: 66rpx; color: #a62e56; font-size: 19rpx; }
 .entry-textarea { min-height: 210rpx; }
 .form-picker { padding-top: 20rpx; }
 .response-original { display: block; margin-bottom: 26rpx; padding: 22rpx; color: #6d4b58; font-size: 21rpx; line-height: 1.8; background: #fff1f5; border-radius: 20rpx; }

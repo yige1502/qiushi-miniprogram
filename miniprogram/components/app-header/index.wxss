@@ -11,9 +11,7 @@
 .role-hover { background: #fff1f5; }
 .role-dot { width: 11rpx; height: 11rpx; margin-right: 9rpx; background: #ff7aa2; border-radius: 50%; }
 .mom-dot { background: #264f75; }
-.demo-badge { margin-left: 8rpx; padding: 3rpx 7rpx; color: #856d77; font-size: 13rpx; background: #ffe9f0; border-radius: 7rpx; }
 @media (max-width: 340px) {
-  .demo-badge { display: none; }
   .brand-name { font-size: 27rpx; }
   .role-switch { margin-left: 14rpx; padding: 0 14rpx; font-size: 19rpx; }
 }

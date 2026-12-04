@@ -17,11 +17,8 @@ function getDefaultState() {
   return {
     version: 2,
     route: defaultRoute(),
-    favorites: ["mom-2"],
-    entries: [
-      { id: "sample-shared", type: "step", text: "今天把英语错题里不认识的词整理成了一小页。", mood: "calm", expectation: "record", visibility: "shared", createdAt: "2026-12-03T19:30:00+08:00", updatedAt: "2026-12-03T19:30:00+08:00", momResponse: "我看到啦。你认真起来的样子，很可爱。", demo: true },
-      { id: "sample-private", type: "mood", text: "今天有点累，暂时不想说原因。", mood: "tired", expectation: "record", visibility: "private", createdAt: "2026-12-02T21:10:00+08:00", updatedAt: "2026-12-02T21:10:00+08:00", momResponse: "", demo: true },
-    ],
+    favorites: [],
+    entries: [],
   };
 }
 
@@ -37,25 +34,34 @@ function normalizeState(raw) {
     completed: Boolean(stage.completed),
     stepDone: Boolean(stage.stepDone),
   })) : fallback.route.stages;
-  const currentId = stages.some((stage) => stage.id === raw.route.currentId) ? raw.route.currentId : stages.length ? stages[0].id : null;
+  const rawCurrentId = raw.route && raw.route.currentId;
+  const currentId = stages.some((stage) => stage.id === rawCurrentId) ? rawCurrentId : stages.length ? stages[0].id : null;
   const moods = ["tired", "upset", "down", "calm", "happy"];
-  const entries = Array.isArray(raw.entries) ? raw.entries.filter((entry) => entry && typeof entry.id === "string" && typeof entry.text === "string").slice(0, 200).map((entry) => ({
-    id: entry.id,
-    type: entry.type === "step" ? "step" : "mood",
-    text: entry.text.slice(0, 300),
-    mood: moods.includes(entry.mood) ? entry.mood : "calm",
-    expectation: entry.expectation === "listen" ? "listen" : "record",
-    visibility: entry.visibility === "shared" ? "shared" : "private",
-    createdAt: Number.isNaN(Date.parse(entry.createdAt)) ? new Date().toISOString() : entry.createdAt,
-    updatedAt: Number.isNaN(Date.parse(entry.updatedAt)) ? new Date().toISOString() : entry.updatedAt,
-    momResponse: String(entry.momResponse || "").slice(0, 200),
-    demo: Boolean(entry.demo),
-    routeStageId: typeof entry.routeStageId === "string" ? entry.routeStageId : "",
-  })) : [];
+  const rawEntries = Array.isArray(raw.entries) ? raw.entries : [];
+  const isDemoEntry = (entry) => Boolean(entry) && (entry.demo === true || entry.id === "sample-shared" || entry.id === "sample-private");
+  const hadDemoEntries = rawEntries.some(isDemoEntry);
+  const entries = rawEntries.filter((entry) => !isDemoEntry(entry) && typeof entry.id === "string" && typeof entry.text === "string").slice(0, 200).map((entry) => {
+    const visibility = entry.visibility === "shared" ? "shared" : "private";
+    const expectation = visibility === "private" ? "record" : entry.expectation === "listen" ? "listen" : "record";
+    return {
+      id: entry.id,
+      type: entry.type === "step" ? "step" : "mood",
+      text: entry.text.slice(0, 300),
+      mood: moods.includes(entry.mood) ? entry.mood : "calm",
+      expectation,
+      visibility,
+      createdAt: Number.isNaN(Date.parse(entry.createdAt)) ? new Date().toISOString() : entry.createdAt,
+      updatedAt: Number.isNaN(Date.parse(entry.updatedAt)) ? new Date().toISOString() : entry.updatedAt,
+      momResponse: String(entry.momResponse || "").slice(0, 200),
+      routeStageId: typeof entry.routeStageId === "string" ? entry.routeStageId : "",
+    };
+  });
+  let favorites = Array.isArray(raw.favorites) ? [...new Set(raw.favorites.filter((id) => typeof id === "string"))] : [];
+  if (hadDemoEntries && favorites.length === 1 && favorites[0] === "mom-2") favorites = [];
   return {
     version: 2,
     route: { stages, currentId },
-    favorites: Array.isArray(raw.favorites) ? [...new Set(raw.favorites.filter((id) => typeof id === "string"))] : [],
+    favorites,
     entries,
   };
 }

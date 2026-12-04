@@ -42,7 +42,7 @@ Page({
     if (!stage) return;
     stage.stepDone = true;
     const now = new Date().toISOString();
-    state.entries.unshift({ id: store.createId("step"), type: "step", text: `完成了路线里的一小步：${stage.step}`, mood: "calm", expectation: "record", visibility: "private", createdAt: now, updatedAt: now, momResponse: "", demo: false, routeStageId: stage.id });
+    state.entries.unshift({ id: store.createId("step"), type: "step", text: `完成了路线里的一小步：${stage.step}`, mood: "calm", expectation: "record", visibility: "private", createdAt: now, updatedAt: now, momResponse: "", routeStageId: stage.id });
     store.saveState(state);
     this.setData({ stage });
     wx.showToast({ title: "已保存到留言墙，仅自己可见", icon: "none", duration: 2200 });

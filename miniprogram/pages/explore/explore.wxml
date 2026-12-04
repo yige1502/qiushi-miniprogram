@@ -18,6 +18,7 @@
     </scroll-view>
     <view class="carousel-controls"><button class="round-button" disabled="{{currentCampus === 0}}" bindtap="previousCampus">←</button><view class="campus-dots"><button wx:for="{{campuses}}" wx:key="id" class="campus-dot {{index === currentCampus ? 'active' : ''}}" data-index="{{index}}" bindtap="goCampus" aria-label="查看{{item.name}}"></button></view><button class="round-button" disabled="{{currentCampus === campuses.length - 1}}" bindtap="nextCampus">→</button></view>
     <text class="interaction-hint">轻点卡片翻过来 · 左右滑动看看别处</text>
+    <text class="campus-credit">校区照片来自浙江大学官网</text>
     <button class="official-link" bindtap="copyCampusLink">再认识一点：浙大官网校区信息<text>复制链接 ↗</text></button>
   </view>
 

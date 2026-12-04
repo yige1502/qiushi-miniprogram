@@ -30,13 +30,13 @@
     <view class="subsection-heading"><text class="subsection-title">今天，也和浙大见一面</text><text class="subsection-note">不学习任务</text></view>
     <view class="fragment-card" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
       <image class="fragment-image" src="{{fragment.image}}" mode="aspectFill" lazy-load />
-      <view class="fragment-body"><view class="fragment-top"><text class="fragment-tag">{{fragment.tag}}</text><text class="art-note">意境插画</text></view><text class="fragment-text">{{fragment.text}}</text><view class="fragment-footer"><text>{{fragment.location}}</text><text class="fragment-star">✧</text></view></view>
+      <view class="fragment-body"><view class="fragment-top"><text class="fragment-tag">{{fragment.tag}}</text><text class="art-note">校园实景</text></view><text class="fragment-text">{{fragment.text}}</text><view class="fragment-footer"><text>{{fragment.location}}</text><text class="fragment-star">✧</text></view></view>
     </view>
     <view class="fragment-actions"><text class="swipe-hint">← 左右轻滑 →</text><button class="next-fragment" bindtap="nextFragment">再翻一页 ↻</button></view>
   </view>
 
   <view class="today-section news-section">
     <view class="subsection-heading"><text class="subsection-title">这一周，浙大也在向前</text><button class="all-news" bindtap="goNews">全部动态</button></view>
-    <button class="news-teaser" hover-class="card-hover" bindtap="goNews"><view class="news-teaser-meta"><text class="news-category">{{featured.category}}</text><text>{{featured.date}} · 官方内容快照</text></view><text class="news-teaser-title">{{featured.title}}</text><text class="news-teaser-summary">{{featured.summary}}</text><text class="news-teaser-more">看看这一周 →</text></button>
+    <button class="news-teaser" hover-class="card-hover" bindtap="goNews"><view class="news-teaser-meta"><text class="news-category">{{featured.category}}</text><text>{{featured.date}} · 近期浙大动态</text></view><text class="news-teaser-title">{{featured.title}}</text><text class="news-teaser-summary">{{featured.summary}}</text><text class="news-teaser-more">看看这一周 →</text></button>
   </view>
 </view>

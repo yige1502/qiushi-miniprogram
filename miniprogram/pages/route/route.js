@@ -3,6 +3,24 @@ const { syncRole, changeRole } = require("../../utils/role");
 
 const emptyForm = () => ({ id: "", title: "", time: "", goal: "", step: "", completed: false });
 
+const TIME_OPTIONS = ["现在 · 初中", "中考前后", "高一", "高中中段", "高三", "大学及以后"];
+
+function timeOptionsFor(time) {
+  return time && !TIME_OPTIONS.includes(time) ? [time, ...TIME_OPTIONS] : TIME_OPTIONS;
+}
+
+function stageTimeRank(time) {
+  const exact = TIME_OPTIONS.indexOf(time);
+  if (exact !== -1) return exact;
+  if (/初中|初一|初二|初三/.test(time)) return 0;
+  if (/中考/.test(time)) return 1;
+  if (/高一/.test(time)) return 2;
+  if (/高二|高中中段/.test(time)) return 3;
+  if (/高三/.test(time)) return 4;
+  if (/高考|大学|以后/.test(time)) return 5;
+  return TIME_OPTIONS.length;
+}
+
 Page({
   data: {
     role: "child",
@@ -11,6 +29,11 @@ Page({
     showStageEditor: false,
     showSplit: false,
     form: emptyForm(),
+    stageTitle: "",
+    stageGoal: "",
+    stageStep: "",
+    timeOptions: TIME_OPTIONS,
+    timeIndex: 0,
     splitStageId: "",
     splitStep: "",
   },
@@ -38,21 +61,31 @@ Page({
 
   openAdd() {
     if (this.data.role !== "child") return;
-    this.setData({ form: emptyForm(), showStageEditor: true });
+    this.stageDraft = { title: "", goal: "", step: "" };
+    this.setData({ form: emptyForm(), stageTitle: "", stageGoal: "", stageStep: "", timeOptions: TIME_OPTIONS, timeIndex: 0, showStageEditor: true });
   },
 
   openEditorById(id) {
     const stage = this.state.route.stages.find((item) => item.id === id);
     if (!stage) return;
-    this.setData({ form: { ...stage }, showStageEditor: true });
+    this.stageDraft = { title: stage.title, goal: stage.goal, step: stage.step };
+    const timeOptions = timeOptionsFor(stage.time);
+    const timeIndex = Math.max(0, timeOptions.indexOf(stage.time));
+    this.setData({ form: { ...stage }, stageTitle: stage.title, stageGoal: stage.goal, stageStep: stage.step, timeOptions, timeIndex, showStageEditor: true });
   },
 
   openEditor(event) {
     this.openEditorById(event.currentTarget.dataset.id);
   },
 
-  onFormInput(event) {
-    this.setData({ [`form.${event.currentTarget.dataset.field}`]: event.detail.value });
+  onStageDraft(event) {
+    this.stageDraft[event.currentTarget.dataset.field] = event.detail.value;
+  },
+
+  selectStageTime(event) {
+    const timeIndex = Number(event.detail.value) || 0;
+    const time = this.data.timeOptions[timeIndex] || "";
+    this.setData({ timeIndex, "form.time": time });
   },
 
   onCompletedChange(event) {
@@ -71,11 +104,17 @@ Page({
 
   saveStage() {
     if (this.data.role !== "child") return;
-    const form = this.data.form;
+    const draft = this.stageDraft || {};
+    const form = {
+      ...this.data.form,
+      title: draft.title !== undefined ? draft.title : this.data.form.title,
+      goal: draft.goal !== undefined ? draft.goal : this.data.form.goal,
+      step: draft.step !== undefined ? draft.step : this.data.form.step,
+    };
     const fields = ["title", "time", "goal", "step"];
     for (const field of fields) {
-      if (!String(form[field]).trim()) {
-        const messages = { title: "给这个阶段起个名字吧", time: "写一个大概时间就可以", goal: "写下这一阶段想做到的事", step: "写一件踮踮脚能够到的小事" };
+      if (!String(form[field] || "").trim()) {
+        const messages = { title: "给这个阶段起个名字吧", time: "选一个大概时间就可以", goal: "写下这一阶段想做到的事", step: "写一件踮踮脚能够到的小事" };
         wx.showToast({ title: messages[field], icon: "none" });
         return;
       }
@@ -88,7 +127,10 @@ Page({
       if (stepChanged) existing.stepDone = false;
     } else {
       const stage = { id: store.createId("stage"), title: form.title.trim(), time: form.time.trim(), goal: form.goal.trim(), step: form.step.trim(), completed: false, stepDone: false };
-      state.route.stages.push(stage);
+      const stageRank = stageTimeRank(stage.time);
+      const insertAt = state.route.stages.findIndex((item) => stageTimeRank(item.time) > stageRank);
+      if (insertAt === -1) state.route.stages.push(stage);
+      else state.route.stages.splice(insertAt, 0, stage);
       if (!state.route.currentId) state.route.currentId = stage.id;
     }
     if (existing && form.completed && state.route.currentId === existing.id) {
@@ -96,7 +138,7 @@ Page({
       const next = state.route.stages.slice(index + 1).find((stage) => !stage.completed);
       if (next) state.route.currentId = next.id;
     }
-    store.saveState(state);
+    if (!store.saveState(state)) return;
     this.setData({ showStageEditor: false });
     this.refresh();
     wx.showToast({ title: existing ? "阶段已保存" : "新阶段已添加", icon: "none" });
@@ -167,11 +209,12 @@ Page({
     const state = store.loadState();
     const stage = state.route.stages.find((item) => item.id === id);
     if (!stage || this.data.role !== "child") return;
+    this.splitDraft = stage.step;
     this.setData({ splitStageId: id, splitStep: stage.step, showSplit: true });
   },
 
-  onSplitInput(event) {
-    this.setData({ splitStep: event.detail.value });
+  onSplitDraft(event) {
+    this.splitDraft = event.detail.value;
   },
 
   splitSuggestion(event) {
@@ -180,20 +223,24 @@ Page({
       time: "先专注 10 分钟，从最容易开始的一处做起。",
       standard: "完成后能独立讲清 1 个错误原因，就算做到。",
     };
-    this.setData({ splitStep: suggestions[event.currentTarget.dataset.mode] });
+    const value = suggestions[event.currentTarget.dataset.mode];
+    this.splitDraft = value;
+    this.setData({ splitStep: value });
   },
 
   saveSplit() {
-    if (this.data.role !== "child" || !this.data.splitStep.trim()) {
+    if (this.data.role !== "child") return;
+    const splitStep = String(this.splitDraft !== undefined ? this.splitDraft : this.data.splitStep || "").trim();
+    if (!splitStep) {
       wx.showToast({ title: "写下一个更小的动作吧", icon: "none" });
       return;
     }
     const state = store.loadState();
     const stage = state.route.stages.find((item) => item.id === this.data.splitStageId);
     if (!stage) return;
-    stage.step = this.data.splitStep.trim();
+    stage.step = splitStep;
     stage.stepDone = false;
-    store.saveState(state);
+    if (!store.saveState(state)) return;
     this.setData({ showSplit: false });
     this.refresh();
     wx.showToast({ title: "已经拆小了，现在开始就可以", icon: "none", duration: 2200 });
