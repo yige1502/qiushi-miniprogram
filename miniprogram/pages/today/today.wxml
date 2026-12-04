@@ -1,0 +1,42 @@
+<app-header role="{{role}}" bind:rolechange="onRoleChange" />
+<view class="page today-page">
+  <view class="today-heading">
+    <text class="date-line">{{date}} · 今天也有着落</text>
+    <text class="page-title">今天，也向前<text class="page-title-accent">一点点。</text></text>
+    <text class="section-intro">不用一下子抵达，先做好踮踮脚能够到的小事。</text>
+  </view>
+
+  <view class="today-goal-card">
+    <block wx:if="{{stage}}">
+      <view class="goal-stage-line"><text class="goal-kicker">{{stage.time}}</text><text class="goal-pill">当前阶段</text></view>
+      <text class="goal-title">现在，先做好这一件小事。</text>
+      <text class="goal-step">{{stage.step}}</text>
+      <view wx:if="{{role === 'child'}}" class="goal-actions">
+        <block wx:if="{{!stage.stepDone}}">
+          <button class="goal-complete" hover-class="goal-complete-hover" bindtap="completeStep">完成这一小步</button>
+          <button class="goal-split" data-action="split" bindtap="openRouteAction">有点大，拆小一点</button>
+        </block>
+        <block wx:else><text class="goal-done">✓ 这一小步，已经做到</text><button class="goal-split" data-action="edit" bindtap="openRouteAction">设置下一小步</button></block>
+      </view>
+      <text wx:else class="goal-mom-note">{{stage.stepDone ? '她已经完成了这一小步。' : '这是她此刻正在努力的一小步。'}}</text>
+    </block>
+    <block wx:else>
+      <text class="goal-title">先写下一个小目标。</text><text class="goal-step">路线不必一次画完，可以从这周想做好的一件事情开始。</text>
+      <button wx:if="{{role === 'child'}}" class="goal-complete" data-action="add" bindtap="openRouteAction">添加第一阶段</button>
+    </block>
+  </view>
+
+  <view class="today-section">
+    <view class="subsection-heading"><text class="subsection-title">今天，也和浙大见一面</text><text class="subsection-note">不学习任务</text></view>
+    <view class="fragment-card" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+      <image class="fragment-image" src="{{fragment.image}}" mode="aspectFill" lazy-load />
+      <view class="fragment-body"><view class="fragment-top"><text class="fragment-tag">{{fragment.tag}}</text><text class="art-note">意境插画</text></view><text class="fragment-text">{{fragment.text}}</text><view class="fragment-footer"><text>{{fragment.location}}</text><text class="fragment-star">✧</text></view></view>
+    </view>
+    <view class="fragment-actions"><text class="swipe-hint">← 左右轻滑 →</text><button class="next-fragment" bindtap="nextFragment">再翻一页 ↻</button></view>
+  </view>
+
+  <view class="today-section news-section">
+    <view class="subsection-heading"><text class="subsection-title">这一周，浙大也在向前</text><button class="all-news" bindtap="goNews">全部动态</button></view>
+    <button class="news-teaser" hover-class="card-hover" bindtap="goNews"><view class="news-teaser-meta"><text class="news-category">{{featured.category}}</text><text>{{featured.date}} · 官方内容快照</text></view><text class="news-teaser-title">{{featured.title}}</text><text class="news-teaser-summary">{{featured.summary}}</text><text class="news-teaser-more">看看这一周 →</text></button>
+  </view>
+</view>

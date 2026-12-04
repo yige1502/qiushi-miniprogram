@@ -1,0 +1,30 @@
+{
+  "pages": [
+    "pages/today/today",
+    "pages/route/route",
+    "pages/explore/explore",
+    "pages/news/news",
+    "pages/wall/wall"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#fff9f4",
+    "backgroundTextStyle": "light",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#9b838e",
+    "selectedColor": "#c73b6b",
+    "backgroundColor": "#fffaf6",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/today/today", "text": "今日", "iconPath": "assets/tabs/today.png", "selectedIconPath": "assets/tabs/today-active.png" },
+      { "pagePath": "pages/route/route", "text": "路线", "iconPath": "assets/tabs/route.png", "selectedIconPath": "assets/tabs/route-active.png" },
+      { "pagePath": "pages/explore/explore", "text": "探索", "iconPath": "assets/tabs/explore.png", "selectedIconPath": "assets/tabs/explore-active.png" },
+      { "pagePath": "pages/news/news", "text": "动态", "iconPath": "assets/tabs/news.png", "selectedIconPath": "assets/tabs/news-active.png" },
+      { "pagePath": "pages/wall/wall", "text": "留言", "iconPath": "assets/tabs/wall.png", "selectedIconPath": "assets/tabs/wall-active.png" }
+    ]
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,4 @@
+{
+  "usingComponents": { "app-header": "/components/app-header/index" },
+  "navigationBarTitleText": "今日"
+}

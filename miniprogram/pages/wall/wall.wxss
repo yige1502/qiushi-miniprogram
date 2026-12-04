@@ -1,0 +1,50 @@
+.wall-page { background: radial-gradient(circle at 100% 0, rgba(255, 218, 230, .55), transparent 28%), #fff9f4; }
+.wall-tabs { margin-bottom: 38rpx; }
+.letter-wrap { position: relative; margin: 42rpx 8rpx 0; transform: rotate(-1deg); }
+.letter-behind { position: absolute; top: 16rpx; right: -8rpx; bottom: -10rpx; left: 12rpx; background: #f1ccd7; border-radius: 16rpx; transform: rotate(2.3deg); }
+.letter { position: relative; min-height: 560rpx; padding: 40rpx; background: repeating-linear-gradient(0deg, transparent 0, transparent 58rpx, rgba(129, 84, 98, .055) 60rpx), #fffdf7; border: 1rpx solid rgba(220, 174, 189, .45); border-radius: 12rpx; box-shadow: 0 24rpx 60rpx -32rpx rgba(70, 34, 47, .18); }
+.letter::after { position: absolute; top: -18rpx; left: 50%; width: 128rpx; height: 42rpx; margin-left: -64rpx; content: ""; background: rgba(255, 183, 206, .35); }
+.letter-heading { display: flex; align-items: center; justify-content: space-between; min-height: 64rpx; margin-bottom: 32rpx; color: #856d77; font-size: 20rpx; letter-spacing: 3rpx; }
+.favorite-button { min-width: 92rpx; min-height: 58rpx; padding: 0 16rpx; color: #a62e56; font-size: 18rpx; background: #fff1f5; border-radius: 29rpx; }
+.favorite-button.favorite { color: #fff; background: #c73b6b; }
+.letter-heart { color: #c73b6b; font-size: 38rpx; }
+.mother-message { display: block; min-height: 240rpx; margin-bottom: 30rpx; color: #5e4650; font-family: "Kaiti SC", "STKaiti", serif; font-size: 31rpx; line-height: 2; white-space: pre-line; }
+.letter-signature { display: flex; flex-direction: column; align-items: flex-end; color: #97808a; font-family: "Kaiti SC", "STKaiti", serif; font-size: 20rpx; }
+.mother-sign { margin-top: 4rpx; color: #765764; font-size: 38rpx; letter-spacing: 7rpx; }
+.letter-actions { display: flex; flex-direction: column; align-items: center; margin-top: 38rpx; }
+.letter-actions text { margin-top: 12rpx; color: #856d77; font-size: 17rpx; }
+.favorites-section { margin-top: 52rpx; }
+.favorite-note { display: flex; align-items: flex-start; margin-bottom: 16rpx; padding: 24rpx; background: #fff1f5; border-radius: 24rpx; }
+.favorite-note > text { flex: 1; color: #6d4b58; font-family: "Kaiti SC", "STKaiti", serif; font-size: 24rpx; line-height: 1.8; white-space: pre-line; }
+.favorite-note button { width: 56rpx; height: 56rpx; margin-left: 12rpx; color: #a62e56; font-size: 32rpx; }
+.favorites-empty { padding: 28rpx; color: #856d77; font-size: 19rpx; text-align: center; background: #f8eff1; border-radius: 22rpx; }
+.wall-compose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20rpx; margin-bottom: 30rpx; }
+.wall-compose button { min-height: 240rpx; padding: 28rpx 24rpx; text-align: left; background: #ffe9f0; border-radius: 32rpx 32rpx 12rpx 32rpx; }
+.wall-compose .compose-mood { background: #f1eaf3; }
+.compose-icon { display: block; margin-bottom: 24rpx; color: #c73b6b; font-size: 40rpx; }
+.compose-title { display: block; margin-bottom: 12rpx; font-size: 25rpx; font-weight: 700; }
+.compose-note { display: block; color: #856d77; font-size: 18rpx; line-height: 1.6; }
+.wall-filters { margin-bottom: 24rpx; }
+.wall-list { display: grid; gap: 22rpx; }
+.wall-entry { padding: 30rpx; background: #fffefd; border: 1rpx solid #fff; border-radius: 34rpx 34rpx 14rpx 34rpx; box-shadow: 0 18rpx 44rpx -34rpx rgba(70, 34, 47, .25); }
+.wall-entry.mood-entry { background: linear-gradient(145deg, #fffefd, #f8f1f7); }
+.entry-meta { display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 18rpx; color: #856d77; font-size: 16rpx; }
+.entry-type { margin-right: 14rpx; padding: 5rpx 12rpx; color: #a62e56; background: #ffe9f0; border-radius: 12rpx; }
+.mood-entry .entry-type { color: #745c83; background: #eee5f2; }
+.demo-label { margin-left: 12rpx; padding: 3rpx 8rpx; background: #f1edef; border-radius: 7rpx; }
+.entry-text { display: block; margin-bottom: 22rpx; color: #6d4b58; font-size: 25rpx; line-height: 1.9; white-space: pre-line; }
+.entry-request { margin-bottom: 20rpx; padding: 16rpx 20rpx; color: #a62e56; font-size: 18rpx; line-height: 1.7; background: #fff1f5; border-radius: 18rpx; }
+.entry-bottom { display: flex; align-items: center; justify-content: space-between; padding-top: 18rpx; border-top: 1rpx solid rgba(112, 62, 81, .12); }
+.privacy-badge { color: #856d77; font-size: 17rpx; }
+.entry-actions { display: flex; }
+.entry-actions button { min-height: 56rpx; padding: 0 13rpx; color: #856d77; font-size: 17rpx; }
+.entry-actions .respond-button { color: #a62e56; background: #ffe9f0; border-radius: 16rpx; }
+.entry-response { margin-top: 22rpx; padding: 24rpx; background: #ffe9f0; border-radius: 22rpx 22rpx 9rpx 22rpx; }
+.response-label { display: block; margin-bottom: 10rpx; color: #a62e56; font-size: 18rpx; font-weight: 700; }
+.entry-response > text:last-child { display: block; color: #6d4b58; font-family: "Kaiti SC", "STKaiti", serif; font-size: 25rpx; line-height: 1.8; white-space: pre-line; }
+.demo-data-note { margin-top: 52rpx; padding-top: 28rpx; text-align: center; border-top: 1rpx solid rgba(112, 62, 81, .12); }
+.demo-data-note > text { display: block; color: #856d77; font-size: 17rpx; line-height: 1.7; }
+.demo-data-note button { min-height: 66rpx; color: #a62e56; font-size: 19rpx; }
+.entry-textarea { min-height: 210rpx; }
+.form-picker { padding-top: 20rpx; }
+.response-original { display: block; margin-bottom: 26rpx; padding: 22rpx; color: #6d4b58; font-size: 21rpx; line-height: 1.8; background: #fff1f5; border-radius: 20rpx; }

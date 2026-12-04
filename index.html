@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff9f4" />
+    <meta name="description" content="求是少女——一条可以自己修改的路，一本慢慢靠近浙大的成长手帖。" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>求是少女 · 今天也向前一点点</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23ff7aa2'/%3E%3Cpath d='M19 25q13-12 26 0c0 15-13 25-13 25S19 40 19 25Z' fill='none' stroke='%23fff9f4' stroke-width='2'/%3E%3Cpath d='M25 19q7 2 7 8 0-6 8-8M24 31h.01M39 31h.01M31 38h.01' stroke='%23fff9f4' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="content.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body data-role="child">
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <main class="app-shell" id="app">
+      <header class="app-header">
+        <button class="brand" type="button" data-tab-target="today" aria-label="回到今天">
+          <span class="brand-seal" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 13q8-8 16 0c0 9-8 15-8 15S8 22 8 13Z"/><path d="M11 8q5 1 5 5 0-4 6-5M12 17h.01M20 17h.01M16 22h.01"/></svg></span>
+          <span class="brand-name">求是少女<small>QIUSHI JOURNAL</small></span>
+        </button>
+        <button class="role-switch" id="role-switch" type="button" aria-label="切换为妈妈视角，演示用">
+          <span class="role-dot" aria-hidden="true"></span><span id="role-label">孩子视角</span><small>演示</small>
+        </button>
+      </header>
+
+      <div class="pages">
+        <section class="page page-today" id="page-today" data-page="today" aria-labelledby="today-title">
+          <div class="today-heading">
+            <p class="date-line"><span id="today-date"></span><span class="tiny-dot">·</span>今天也有着落</p>
+            <h1 id="today-title">今天，也向前<br /><em>一点点。</em></h1>
+            <p class="section-intro">不用一下子抵达，先做好踮踮脚能够到的小事。</p>
+          </div>
+
+          <section class="today-goal-card" id="today-goal" aria-label="当前的一小步"></section>
+
+          <section class="today-fragment-section" aria-labelledby="fragment-section-title">
+            <div class="subsection-heading"><h2 id="fragment-section-title">今天，也和浙大见一面</h2><span>不学习任务</span></div>
+            <article class="discovery-card" id="discovery-card" tabindex="0" aria-label="今日浙大碎片，左右滑动可以翻页">
+              <div class="discovery-scene" id="discovery-scene" aria-hidden="true"></div>
+              <div class="fragment-body">
+                <div class="fragment-topline"><span class="fragment-tag" id="fragment-tag"></span><span class="art-note">意境插画</span></div>
+                <p class="fragment-text" id="fragment-text"></p>
+                <div class="fragment-footer"><span id="fragment-location"></span><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2.8 16.7 11 25 14l-8.3 3L14 25.2 11.3 17 3 14l8.3-3L14 2.8Z" /></svg></div>
+              </div>
+            </article>
+            <p class="sr-only" id="fragment-announcement" aria-live="polite"></p>
+            <div class="fragment-actions"><span class="swipe-hint"><svg viewBox="0 0 32 16" aria-hidden="true"><path d="m5 3-4 5 4 5M27 3l4 5-4 5M1 8h30" /></svg>左右轻滑</span><button class="turn-page-button" id="next-fragment" type="button">再翻一页<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7v5h-5M18.2 16a7.5 7.5 0 1 1 .7-7.8L19 12" /></svg></button></div>
+          </section>
+
+          <section class="today-news-section" aria-labelledby="today-news-title">
+            <div class="subsection-heading"><h2 id="today-news-title">这一周，浙大也在向前</h2><button type="button" data-tab-target="news">全部动态</button></div>
+            <div id="today-news"></div>
+          </section>
+        </section>
+
+        <section class="page page-route" id="page-route" data-page="route" aria-labelledby="route-title" hidden>
+          <header class="section-heading">
+            <p class="eyebrow">YOUR OWN WAY TO ZJU</p>
+            <h1 id="route-title">去浙大的路，<br /><em>自己来画。</em></h1>
+            <p class="section-intro">可以改，可以绕一点，也可以从很小的一步开始。</p>
+          </header>
+          <div class="route-actions child-only"><button class="soft-button" id="add-stage" type="button">＋ 添加阶段</button><button class="text-button" id="reset-route" type="button">恢复模板</button></div>
+          <p class="role-explanation mom-only" hidden>妈妈视角为只读。她可以自己调整目标，也可以把一步拆小。</p>
+          <div class="route-map" id="route-list" aria-live="polite"></div>
+          <div class="route-destination"><span class="destination-star" aria-hidden="true">✧</span><div><small>终点 · 也是新的起点</small><h2>浙江大学</h2><p>先把方向写在这里，路可以慢慢修改。</p></div></div>
+          <aside class="policy-note"><strong>给未来的小提醒</strong><p>选科、学考与招生政策可能变化。路线是成长计划，不是政策结论；实际报考时请以当年浙大与浙江省教育考试院公布的信息为准。</p><button type="button" data-tab-target="news">去官方资源看看 →</button></aside>
+        </section>
+
+        <section class="page page-explore" id="page-explore" data-page="explore" aria-labelledby="explore-title" hidden>
+          <header class="section-heading explore-heading">
+            <p class="eyebrow">LOOK AROUND, FIND YOURSELF</p>
+            <h1 id="explore-title">认识浙大，<br /><em>也认识自己。</em></h1>
+          </header>
+          <div class="segmented-control explore-tabs" role="tablist" aria-label="探索内容">
+            <button class="is-active" type="button" role="tab" aria-selected="true" data-explore-tab="campus">七个地方</button>
+            <button type="button" role="tab" aria-selected="false" data-explore-tab="people">像你的一种人</button>
+          </div>
+
+          <div id="explore-campus-panel" role="tabpanel">
+            <p class="section-intro">每翻开一个地方，它就和你有了一点联系。</p>
+            <div class="campus-carousel" id="campus-carousel" aria-label="浙大七个校区卡片"></div>
+            <div class="carousel-controls"><button class="round-button" id="campus-prev" type="button" aria-label="上一个校区"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button><div class="campus-dots" id="campus-dots" aria-label="选择校区"></div><button class="round-button" id="campus-next" type="button" aria-label="下一个校区"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button></div>
+            <p class="interaction-hint">轻点卡片翻过来 · 左右滑动看看别处</p>
+            <a class="official-inline-link" href="https://www.zju.edu.cn/xqxx2/list.htm" target="_blank" rel="noopener noreferrer">再认识一点：浙大官网校区信息<span>↗</span></a>
+          </div>
+
+          <div id="explore-people-panel" role="tabpanel" hidden>
+            <p class="section-intro">这不是测试。凭第一感觉，选一个此刻像你的。</p>
+            <div class="people-grid" id="people-grid"></div>
+            <p class="people-footnote">人可以同时是很多种，也会慢慢变成新的样子。</p>
+          </div>
+        </section>
+
+        <section class="page page-news" id="page-news" data-page="news" aria-labelledby="news-title" hidden>
+          <header class="section-heading">
+            <p class="eyebrow">A REAL WINDOW INTO ZJU</p>
+            <h1 id="news-title">这一周，<br /><em>浙大发生了什么。</em></h1>
+            <p class="section-intro">从真实的小事里，提前感受大学生活。</p>
+          </header>
+          <div class="snapshot-notice"><span class="snapshot-dot" aria-hidden="true"></span><div><strong>官方内容快照 · 非实时接口</strong><p>更新于 2026-12-04 · 范围 11月27日—12月4日</p></div></div>
+          <div class="filter-chips" id="news-filters" aria-label="动态分类"><button class="is-active" type="button" data-news-filter="all">全部</button><button type="button" data-news-filter="校园生活">校园生活</button><button type="button" data-news-filter="科研">科研</button><button type="button" data-news-filter="招生">招生</button></div>
+          <div class="news-list" id="news-list"></div>
+          <p class="news-empty" id="news-empty" hidden>这一周暂时没有同步到这一类合适内容，不用旧闻来凑数。</p>
+
+          <section class="resources-section" aria-labelledby="resources-title">
+            <p class="eyebrow">WHEN YOU WANT TO KNOW MORE</p>
+            <h2 id="resources-title">想找更具体的答案</h2>
+            <p>从官方入口出发，不被过期攻略带偏。</p>
+            <div class="resource-grid" id="resource-grid"></div>
+          </section>
+          <aside class="policy-note news-policy"><strong>信息会变，来源要可靠</strong><p>专业介绍用于认识方向；选科、学考、招生章程和校园活动，以你实际参与年份的官方通知为准。</p></aside>
+        </section>
+
+        <section class="page page-wall" id="page-wall" data-page="wall" aria-labelledby="wall-title" hidden>
+          <header class="section-heading wall-heading">
+            <p class="eyebrow">A SAFE PLACE FOR TRUE FEELINGS</p>
+            <h1 id="wall-title">这里，<br /><em>可以留下真话。</em></h1>
+            <p class="section-intro" id="wall-intro">开心可以保存，丧气也不需要被修改。</p>
+          </header>
+          <p class="role-explanation" id="role-explanation">带锁的留言只有自己能看到。分享给谁，由你决定。</p>
+          <div class="segmented-control wall-tabs" role="tablist" aria-label="留言空间">
+            <button class="is-active" type="button" role="tab" aria-selected="true" data-wall-tab="letters">妈妈的话</button>
+            <button type="button" role="tab" aria-selected="false" data-wall-tab="entries"><span id="wall-tab-label">我的留言</span></button>
+          </div>
+
+          <div id="wall-letters-panel" role="tabpanel">
+            <div class="letter-wrap" id="letter-wrap">
+              <div class="letter-behind" aria-hidden="true"></div>
+              <article class="letter">
+                <div class="letter-heading"><span id="letter-recipient">写给我的女孩</span><button class="favorite-button child-only" id="favorite-letter" type="button" aria-label="收藏这段话" aria-pressed="false"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="M16 25S3 17.8 3 9.4C3 2.5 12 .7 16 7 20 .7 29 2.5 29 9.4 29 17.8 16 25 16 25Z" /></svg></button><svg class="letter-heart mom-only" viewBox="0 0 32 28" aria-hidden="true" hidden><path d="M16 25S3 17.8 3 9.4C3 2.5 12 .7 16 7 20 .7 29 2.5 29 9.4 29 17.8 16 25 16 25Z" /></svg></div>
+                <p class="mother-message" id="mother-message" aria-live="polite"></p>
+                <div class="letter-signature"><span>永远站在你这边的</span><strong>妈妈</strong></div>
+              </article>
+            </div>
+            <div class="letter-actions"><button class="soft-button" id="next-letter" type="button">再拆一封</button><span class="child-only" id="favorite-hint">喜欢就点爱心收好</span><span class="mom-only" hidden>这些话，一直在这里</span></div>
+            <section class="favorites-section child-only" id="favorites-section" aria-labelledby="favorites-title"><div class="subsection-heading"><h2 id="favorites-title">收藏的小纸条</h2><span id="favorites-count"></span></div><div id="favorites-list"></div></section>
+          </div>
+
+          <div id="wall-entries-panel" role="tabpanel" hidden>
+            <div class="wall-compose child-only" id="wall-compose"><button class="compose-step" type="button" data-entry-type="step"><span aria-hidden="true">✧</span><strong>今天的一小步</strong><small>把小小的做到保存下来</small></button><button class="compose-mood" type="button" data-entry-type="mood"><span aria-hidden="true">☁</span><strong>随便说说</strong><small>丧气话也可以，不用积极</small></button></div>
+            <div class="filter-chips wall-filters" id="wall-filters" aria-label="留言分类"><button class="is-active" type="button" data-wall-filter="all">全部</button><button type="button" data-wall-filter="step">小步</button><button type="button" data-wall-filter="mood">心情</button></div>
+            <div class="wall-list" id="wall-list"></div>
+            <div class="wall-empty" id="wall-empty" hidden><span aria-hidden="true">✧</span><p id="wall-empty-text">还没有留下内容。第一句，不需要写得很好。</p></div>
+          </div>
+          <div class="demo-data-note"><p>新版 Demo 会在此浏览器保存你的路线、收藏与留言。</p><button id="open-data-settings" type="button">演示数据设置</button></div>
+        </section>
+      </div>
+
+      <nav class="bottom-nav" aria-label="主要页面">
+        <button class="nav-item is-active" type="button" data-tab-target="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5c2.5-2 5.5-2 8 0s5.5 2 8 0M4 19c2.5-2 5.5-2 8 0s5.5 2 8 0"/><circle cx="9" cy="7" r="3"/></svg><span>今日</span></button>
+        <button class="nav-item" type="button" data-tab-target="route"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h4a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg><span>路线</span></button>
+        <button class="nav-item" type="button" data-tab-target="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6ZM9 3v15M15 6v15"/></svg><span>探索</span></button>
+        <button class="nav-item" type="button" data-tab-target="news"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg><span>动态</span></button>
+        <button class="nav-item" type="button" data-tab-target="wall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg><span>留言</span></button>
+      </nav>
+    </main>
+
+    <dialog class="sheet-dialog person-dialog" id="person-dialog" aria-labelledby="person-dialog-title"><div class="dialog-grabber" aria-hidden="true"></div><button class="dialog-close" data-close-dialog type="button" aria-label="关闭">×</button><div id="person-dialog-content"></div></dialog>
+
+    <dialog class="sheet-dialog form-dialog" id="stage-dialog" aria-labelledby="stage-dialog-title"><div class="dialog-grabber" aria-hidden="true"></div><button class="dialog-close" data-close-dialog type="button" aria-label="关闭">×</button><form id="stage-form"><input type="hidden" id="stage-id" /><span class="dialog-kicker">路线可以修改</span><h2 id="stage-dialog-title">添加一个阶段</h2><label for="stage-title-input">阶段名称<input id="stage-title-input" maxlength="30" required /></label><label for="stage-time">大概时间<input id="stage-time" maxlength="30" placeholder="比如：初二下学期" required /></label><label for="stage-goal">这一阶段想做到什么<textarea id="stage-goal" rows="3" maxlength="160" required></textarea></label><label for="stage-step">下一小步<textarea id="stage-step" rows="3" maxlength="100" placeholder="具体到一次行动，踮踮脚能够到" required></textarea></label><label class="checkbox-row" id="stage-completed-wrap" for="stage-completed"><input type="checkbox" id="stage-completed" /><span>这一阶段已经完成</span></label><button class="primary-button" type="submit">保存这一阶段<span>→</span></button></form></dialog>
+
+    <dialog class="sheet-dialog form-dialog" id="split-dialog" aria-labelledby="split-dialog-title"><div class="dialog-grabber" aria-hidden="true"></div><button class="dialog-close" data-close-dialog type="button" aria-label="关闭">×</button><form id="split-form"><span class="dialog-kicker">刚刚好，才走得久</span><h2 id="split-dialog-title">有点大，就拆小一点。</h2><p class="form-intro">不是退缩，是在找一个现在就能开始的动作。</p><div class="split-suggestions"><button type="button" data-split-mode="scope">范围小一点<small>只选一道题或一个知识点</small></button><button type="button" data-split-mode="time">时间短一点<small>先专注十分钟</small></button><button type="button" data-split-mode="standard">标准具体一点<small>能讲清一个错误原因</small></button></div><label for="split-step">改成这一小步<textarea id="split-step" rows="3" maxlength="100" required></textarea></label><button class="primary-button" type="submit">就这样，开始一小步<span>→</span></button></form></dialog>
+
+    <dialog class="sheet-dialog form-dialog" id="entry-dialog" aria-labelledby="entry-dialog-title"><div class="dialog-grabber" aria-hidden="true"></div><button class="dialog-close" data-close-dialog type="button" aria-label="关闭">×</button><form id="entry-form"><input type="hidden" id="entry-id" /><span class="dialog-kicker">不用把每句话写得漂亮</span><h2 id="entry-dialog-title">随便说说</h2><fieldset class="entry-type-field"><legend>这是一条</legend><div class="choice-pills"><label><input type="radio" name="entry-type" value="step" /><span>今天的一小步</span></label><label><input type="radio" name="entry-type" value="mood" checked /><span>随便说说</span></label></div></fieldset><label for="entry-text">想留下什么<textarea id="entry-text" rows="4" maxlength="300" placeholder="开心、委屈、累了，都可以" required></textarea></label><label for="entry-mood" id="entry-mood-field">此刻的心情<select id="entry-mood"><option value="tired">有点累</option><option value="upset">有点烦</option><option value="down">不太有劲</option><option value="calm">平静</option><option value="happy">开心</option></select></label><fieldset><legend>希望这句话怎样被对待</legend><div class="choice-pills expectation-choices"><label><input type="radio" name="expectation" value="record" checked /><span>只想放在这里</span></label><label><input type="radio" name="expectation" value="listen" /><span>想听妈妈说一句</span></label></div></fieldset><fieldset><legend>谁能看到</legend><div class="visibility-choices"><label><input type="radio" name="visibility" value="private" checked /><span><strong>仅自己可见</strong><small>默认，妈妈视角不会出现</small></span></label><label><input type="radio" name="visibility" value="shared" /><span><strong>和妈妈分享</strong><small>她可以看到并回应</small></span></label></div></fieldset><p class="form-privacy-note" id="entry-privacy-note">Demo 使用本机存储模拟权限，正式版需要账号与服务端权限保护。</p><button class="primary-button" type="submit">保存这句真话<span>→</span></button></form></dialog>
+
+    <dialog class="sheet-dialog form-dialog" id="response-dialog" aria-labelledby="response-dialog-title"><div class="dialog-grabber" aria-hidden="true"></div><button class="dialog-close" data-close-dialog type="button" aria-label="关闭">×</button><form id="response-form"><input type="hidden" id="response-entry-id" /><span class="dialog-kicker">先回应感受，不急着讲道理</span><h2 id="response-dialog-title">给她留一句话</h2><p class="form-intro" id="response-original"></p><label for="response-text">妈妈的回应<textarea id="response-text" rows="4" maxlength="200" placeholder="比如：我看见你了，不用马上振作。" required></textarea></label><button class="primary-button" type="submit">把这句话留给她<span>→</span></button></form></dialog>
+
+    <dialog class="sheet-dialog confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title"><div class="dialog-grabber" aria-hidden="true"></div><span class="dialog-kicker">先确认一下</span><h2 id="confirm-title">确定吗？</h2><p id="confirm-message"></p><div class="confirm-actions"><button class="soft-button" id="confirm-cancel" type="button">先不操作</button><button class="primary-button" id="confirm-ok" type="button">确定</button></div></dialog>
+
+    <dialog class="sheet-dialog data-dialog" id="data-dialog" aria-labelledby="data-dialog-title"><div class="dialog-grabber" aria-hidden="true"></div><button class="dialog-close" data-close-dialog type="button" aria-label="关闭">×</button><span class="dialog-kicker">本机演示数据</span><h2 id="data-dialog-title">你留下的，由你处理。</h2><p>路线、收藏和留言只保存在当前浏览器。清除浏览器数据也会将它们删除。</p><button class="data-action" id="clear-personal" type="button"><strong>清空留言与收藏</strong><small>保留路线，删除所有留言和收藏</small></button><button class="data-action" id="reset-all" type="button"><strong>恢复全部演示数据</strong><small>路线、留言和收藏都回到初始状态</small></button><button class="soft-button" data-close-dialog type="button">知道啦</button></dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <noscript><p class="noscript-note">请开启 JavaScript，来使用这本可以修改的成长手帖。</p></noscript>
+  </body>
+</html>

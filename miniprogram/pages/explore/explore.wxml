@@ -1,0 +1,33 @@
+<app-header role="{{role}}" bind:rolechange="onRoleChange" />
+<view class="page explore-page">
+  <text class="eyebrow">LOOK AROUND, FIND YOURSELF</text>
+  <text class="page-title">认识浙大，<text class="page-title-accent">也认识自己。</text></text>
+  <view class="segmented explore-tabs"><button class="segmented-item {{currentTab === 'campus' ? 'active' : ''}}" data-tab="campus" bindtap="switchExploreTab">七个地方</button><button class="segmented-item {{currentTab === 'people' ? 'active' : ''}}" data-tab="people" bindtap="switchExploreTab">像你的一种人</button></view>
+
+  <view wx:if="{{currentTab === 'campus'}}" class="explore-panel">
+    <text class="section-intro">每翻开一个地方，它就和你有了一点联系。</text>
+    <scroll-view class="campus-scroll" scroll-x enhanced show-scrollbar="{{false}}" scroll-into-view="{{campusView}}" scroll-with-animation bindscroll="onCampusScroll">
+      <view class="campus-track">
+        <view wx:for="{{campuses}}" wx:key="id" id="campus-{{index}}" class="campus-card {{item.flipped ? 'flipped' : ''}}" data-index="{{index}}" bindtap="flipCampus">
+          <view class="campus-inner">
+            <view class="campus-front"><image class="campus-image" src="{{item.image}}" mode="aspectFill" lazy-load /><view class="campus-content"><view class="campus-label"><text>{{item.city}}</text><text>轻点翻卡 ↗</text></view><text class="campus-title">{{item.name}}</text><text class="campus-life">{{item.life}}</text><text class="campus-detail">✧ {{item.detail}}</text><text class="campus-question">{{item.question}}</text></view></view>
+            <view class="campus-back"><text class="back-stars">✧　·　✧</text><text class="back-place">{{item.name}} · 与你相识</text><text class="back-title">这个地方，<text class="back-title-line">和你有了一点联系。</text></text><text class="back-response">{{item.response}}</text><text class="back-hint">再轻点一下，翻回去</text></view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="carousel-controls"><button class="round-button" disabled="{{currentCampus === 0}}" bindtap="previousCampus">←</button><view class="campus-dots"><button wx:for="{{campuses}}" wx:key="id" class="campus-dot {{index === currentCampus ? 'active' : ''}}" data-index="{{index}}" bindtap="goCampus" aria-label="查看{{item.name}}"></button></view><button class="round-button" disabled="{{currentCampus === campuses.length - 1}}" bindtap="nextCampus">→</button></view>
+    <text class="interaction-hint">轻点卡片翻过来 · 左右滑动看看别处</text>
+    <button class="official-link" bindtap="copyCampusLink">再认识一点：浙大官网校区信息<text>复制链接 ↗</text></button>
+  </view>
+
+  <view wx:else class="explore-panel">
+    <text class="section-intro">这不是测试。凭第一感觉，选一个此刻像你的。</text>
+    <view class="people-grid"><button wx:for="{{people}}" wx:key="id" class="person-card" data-index="{{index}}" bindtap="openPerson"><view class="person-mark">{{item.mark}}</view><text class="person-title">{{item.title}}</text><text class="person-description">{{item.short}}</text></button></view>
+    <text class="people-note">人可以同时是很多种，也会慢慢变成新的样子。</text>
+  </view>
+</view>
+
+<view wx:if="{{showPerson && selectedPerson}}" class="sheet-mask" bindtap="closePerson" catchtouchmove="noop">
+  <view class="sheet" catchtap="noop"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closePerson">×</button><view class="dialog-person-mark">{{selectedPerson.mark}}</view><text class="sheet-kicker">此刻像你 · {{selectedPerson.title}}</text><text class="sheet-title">{{selectedPerson.sceneTitle}}</text><text class="person-scene">{{selectedPerson.daily}}</text><view class="direction-section"><text class="direction-label">也许你会想慢慢了解</text><view><text wx:for="{{selectedPerson.directions}}" wx:key="*this" class="direction-tag">{{item}}</text></view></view><text class="person-disclaimer">校园日常为虚构画面，不是真实学生轶事，也不是专业结论。以后的你，还可以有很多答案。</text><button class="official-link" bindtap="copyMajorLink">去招生网认识真实专业<text>复制链接 ↗</text></button></view>
+</view>

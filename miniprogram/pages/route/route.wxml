@@ -1,0 +1,53 @@
+<app-header role="{{role}}" bind:rolechange="onRoleChange" />
+<view class="page route-page">
+  <text class="eyebrow">YOUR OWN WAY TO ZJU</text>
+  <text class="page-title">去浙大的路，<text class="page-title-accent">自己来画。</text></text>
+  <text class="section-intro">可以改，可以绕一点，也可以从很小的一步开始。</text>
+  <view wx:if="{{role === 'child'}}" class="route-actions"><button class="soft-button" bindtap="openAdd">＋ 添加阶段</button><button class="text-button" bindtap="resetRoute">恢复模板</button></view>
+  <view wx:else class="role-note">妈妈视角为只读。她可以自己调整目标，也可以把一步拆小。</view>
+
+  <view class="route-map">
+    <view wx:if="{{stages.length === 0}}" class="empty-state">路线还空着。可以从“这周想做好的一件事”开始。</view>
+    <view wx:for="{{stages}}" wx:key="id" class="route-stage {{item.id === currentId ? 'current' : ''}} {{item.completed ? 'completed' : ''}}">
+      <view class="route-node">{{item.completed ? '✓' : index + 1}}</view>
+      <view class="stage-card">
+        <view class="stage-top"><text class="stage-time">{{item.time}}</text><view><text wx:if="{{item.id === currentId}}" class="stage-badge">当前</text><text wx:if="{{item.completed}}" class="stage-badge stage-complete-badge">已完成阶段</text></view></view>
+        <text class="stage-title">{{item.title}}</text>
+        <text class="stage-goal">{{item.goal}}</text>
+        <view class="stage-step-box"><text class="stage-step-label">{{item.stepDone ? '这一小步已完成' : '下一小步'}}</text><text class="stage-step-text">{{item.step}}</text></view>
+        <view wx:if="{{role === 'child'}}" class="stage-actions">
+          <button class="stage-edit" data-action="edit" data-id="{{item.id}}" bindtap="onStageAction">编辑</button>
+          <button data-action="split" data-id="{{item.id}}" bindtap="onStageAction">拆小一点</button>
+          <button data-action="delete" data-id="{{item.id}}" bindtap="onStageAction">删除</button>
+          <button disabled="{{index === 0}}" aria-label="上移阶段" data-action="up" data-id="{{item.id}}" bindtap="onStageAction">↑</button>
+          <button disabled="{{index === stages.length - 1}}" aria-label="下移阶段" data-action="down" data-id="{{item.id}}" bindtap="onStageAction">↓</button>
+          <button wx:if="{{item.id !== currentId}}" class="stage-current" data-action="current" data-id="{{item.id}}" bindtap="onStageAction">从这里继续</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="route-destination"><view class="destination-star">✧</view><view><text class="destination-kicker">终点 · 也是新的起点</text><text class="destination-title">浙江大学</text><text class="destination-note">先把方向写在这里，路可以慢慢修改。</text></view></view>
+  <view class="policy-note"><text class="policy-title">给未来的小提醒</text><text class="policy-text">选科、学考与招生政策可能变化。路线是成长计划，不是政策结论；实际报考时请以当年浙大与浙江省教育考试院公布的信息为准。</text><button class="policy-link" bindtap="goNews">去官方资源看看 →</button></view>
+</view>
+
+<view wx:if="{{showStageEditor}}" class="sheet-mask" bindtap="closeStageEditor" catchtouchmove="noop">
+  <view class="sheet" catchtap="noop"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeStageEditor">×</button>
+    <text class="sheet-kicker">路线可以修改</text><text class="sheet-title">{{form.id ? '修改这个阶段' : '添加一个阶段'}}</text>
+    <label class="form-field">阶段名称<input class="form-input" maxlength="30" value="{{form.title}}" data-field="title" bindinput="onFormInput" /></label>
+    <label class="form-field">大概时间<input class="form-input" maxlength="30" placeholder="比如：初二下学期" value="{{form.time}}" data-field="time" bindinput="onFormInput" /></label>
+    <label class="form-field">这一阶段想做到什么<textarea class="form-textarea" maxlength="160" value="{{form.goal}}" data-field="goal" bindinput="onFormInput" /></label>
+    <label class="form-field">下一小步<textarea class="form-textarea" maxlength="100" placeholder="具体到一次行动，踮踮脚能够到" value="{{form.step}}" data-field="step" bindinput="onFormInput" /></label>
+    <label wx:if="{{form.id}}" class="completed-check"><checkbox-group bindchange="onCompletedChange"><checkbox value="completed" checked="{{form.completed}}" color="#c73b6b" /> 这一阶段已经完成</checkbox-group></label>
+    <button class="primary-button" bindtap="saveStage">保存这一阶段<text>→</text></button>
+  </view>
+</view>
+
+<view wx:if="{{showSplit}}" class="sheet-mask" bindtap="closeSplit" catchtouchmove="noop">
+  <view class="sheet" catchtap="noop"><view class="sheet-grabber"></view><button class="sheet-close" bindtap="closeSplit">×</button>
+    <text class="sheet-kicker">刚刚好，才走得久</text><text class="sheet-title">有点大，就拆小一点。</text><text class="form-hint">不是退缩，是在找一个现在就能开始的动作。</text>
+    <view class="split-suggestions"><button data-mode="scope" bindtap="splitSuggestion">范围小一点<text>只选一道题或一个知识点</text></button><button data-mode="time" bindtap="splitSuggestion">时间短一点<text>先专注十分钟</text></button><button data-mode="standard" bindtap="splitSuggestion">标准具体一点<text>能讲清一个错误原因</text></button></view>
+    <label class="form-field">改成这一小步<textarea class="form-textarea" maxlength="100" value="{{splitStep}}" bindinput="onSplitInput" /></label>
+    <button class="primary-button" bindtap="saveSplit">就这样，开始一小步<text>→</text></button>
+  </view>
+</view>

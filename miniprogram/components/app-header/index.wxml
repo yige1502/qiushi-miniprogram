@@ -1,0 +1,12 @@
+<view class="header" style="padding-top: {{statusBarHeight}}px;">
+  <view class="nav" style="height: {{navHeight}}px;">
+    <button class="brand" hover-class="none" bindtap="goToday" aria-label="回到今日">
+      <image class="brand-mark" src="/assets/brand.png" mode="aspectFit" />
+      <view class="brand-copy"><text class="brand-name">求是少女</text><text class="brand-en">QIUSHI JOURNAL</text></view>
+    </button>
+    <button class="role-switch" hover-class="role-hover" bindtap="toggleRole" aria-label="切换亲子视角，演示用">
+      <view class="role-dot {{role === 'mom' ? 'mom-dot' : ''}}"></view>
+      <text>{{role === 'child' ? '孩子视角' : '妈妈视角'}}</text><text class="demo-badge">演示</text>
+    </button>
+  </view>
+</view>
