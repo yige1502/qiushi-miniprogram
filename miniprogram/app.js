@@ -1,3 +1,5 @@
+const { cloudEnv } = require("./config");
+
 App({
   onLaunch() {
     const info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
@@ -8,11 +10,21 @@ App({
     } catch (error) {}
     this.globalData.statusBarHeight = info.statusBarHeight || 20;
     this.globalData.navHeight = navHeight;
+
+    if (cloudEnv && wx.cloud) {
+      try {
+        wx.cloud.init({ env: cloudEnv, traceUser: false });
+        this.globalData.cloudReady = true;
+      } catch (error) {
+        console.warn("云开发初始化失败，新闻将使用内置内容", error);
+      }
+    }
   },
   globalData: {
     role: "child",
     statusBarHeight: 20,
     navHeight: 44,
     routeAction: null,
+    cloudReady: false,
   },
 });

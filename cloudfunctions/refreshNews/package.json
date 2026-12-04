@@ -1,0 +1,12 @@
+{
+  "name": "refresh-news",
+  "version": "1.0.0",
+  "description": "Weekly official ZJU news refresh for Qiushi Girl",
+  "main": "index.js",
+  "dependencies": {
+    "acorn": "^8.14.0",
+    "axios": "^1.7.9",
+    "cheerio": "1.0.0-rc.12",
+    "wx-server-sdk": "~2.6.3"
+  }
+}

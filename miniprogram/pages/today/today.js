@@ -1,6 +1,10 @@
-const { fragments, newsItems } = require("../../utils/data");
+const { fragments } = require("../../utils/data");
+const newsRepo = require("../../utils/news");
 const store = require("../../utils/store");
 const { syncRole, changeRole } = require("../../utils/role");
+
+const initialFeed = newsRepo.getInitialFeed();
+const initialFeatured = initialFeed.items.find((item) => item.featured) || initialFeed.items[0] || null;
 
 Page({
   data: {
@@ -8,7 +12,7 @@ Page({
     date: "",
     stage: null,
     fragment: fragments[0],
-    featured: newsItems.find((item) => item.featured) || newsItems[0],
+    featured: initialFeatured,
   },
 
   onLoad() {
@@ -24,6 +28,7 @@ Page({
   onShow() {
     syncRole(this);
     this.refreshGoal();
+    this.refreshFeatured();
   },
 
   onRoleChange(event) {
@@ -33,6 +38,13 @@ Page({
   refreshGoal() {
     this.state = store.loadState();
     this.setData({ stage: store.currentStage(this.state) });
+  },
+
+  refreshFeatured() {
+    newsRepo.refresh().then((feed) => {
+      const featured = feed.items.find((item) => item.featured) || feed.items[0] || null;
+      this.setData({ featured });
+    });
   },
 
   completeStep() {

@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-求是少女 ("Qiushi Girl") is a mobile-first, Chinese-language growth journal for a middle-school girl who dreams of attending Zhejiang University (浙大). It is a front-end-only demo: there is no backend, no build system, and no test suite. Accounts, permissions, and privacy are simulated with local storage plus a demo role switch between child (孩子视角) and mom (妈妈视角).
+求是少女 ("Qiushi Girl") is a mobile-first, Chinese-language growth journal for a middle-school girl who dreams of attending Zhejiang University (浙大). The web app is a front-end-only demo; the mini program is the product build. Personal state (route, favorites, wall entries) is stored locally, with a role switch between child (孩子视角) and mom (妈妈视角). The mini program's news feed is additionally refreshed weekly by a WeChat cloud function from official ZJU pages.
 
-The repository contains **two parallel front-ends of the same product**, which must be kept in sync:
+The repository contains **two parallel front-ends of the same product**, which must be kept in sync, with two intentional divergences: the mini program uses real campus photos (the web app keeps illustrations) and a weekly cloud-refreshed news feed (the web app keeps the bundled static news snapshot).
 
 | | Web demo | WeChat mini program |
 |---|---|---|
@@ -24,7 +24,7 @@ Both implement the same five tabs: 今日 (today), 路线 (route), 探索 (explo
 
 **Mini program:** open the repository root in WeChat Developer Tools (it reads `project.config.json`, whose `miniprogramRoot` is `miniprogram/`). On this machine the CLI is available at `/Applications/wechatwebdevtools.app/Contents/MacOS/cli` (`cli open --project <repo-root>`).
 
-There are **no** build, lint, or test commands, and no `package.json`. `node_modules/` is only an ad-hoc install of `miniprogram-automator` (plus its dependencies), apparently used for UI screenshots; `.mini-artifacts/` holds throwaway captures from it. Neither app imports anything from `node_modules/`. Automation requires enabling the DevTools service port (安全设置 → 服务端口).
+There are **no** build, lint, or test commands for the two apps. The cloud functions under `cloudfunctions/` have their own `package.json` and are deployed separately from WeChat Developer Tools (云端安装依赖). `node_modules/` at the repo root is only an ad-hoc install of `miniprogram-automator` (plus its dependencies), apparently used for UI screenshots; `.mini-artifacts/` holds throwaway captures from it. Neither app imports anything from that `node_modules/`. Automation requires enabling the DevTools service port (安全设置 → 服务端口).
 
 ## Architecture
 
@@ -79,6 +79,15 @@ The role toggle is demo-only but the privacy semantics are the product's core sa
 - Sheets, dialogs, and toasts are custom `view` overlays styled in `app.wxss` / page WXSS (not native dialogs). WXML expressions are limited — compute labels in JS `data` rather than calling functions in templates.
 - External URLs cannot be opened directly. `utils/link.js` copies the URL to the clipboard and explains that a business domain must be configured for in-app opening. Do not replace this with `web-view`/`navigateTo` unless business domains are actually configured.
 
+### Cloud news pipeline (mini program only)
+
+- `cloudfunctions/refreshNews/`: timer-triggered (`config.json`, `0 0 8 * * MON *` in UTC+8). It fetches official ZJU list pages and the main-site homepage arrays, filters for age-appropriate content in four categories — 校园生活, 讲座活动, 科研故事, 招生信息 — and writes one `news/latest` document in the cloud database. Administrative meetings, ceremonies, political content, and special admissions irrelevant to a middle schooler are excluded. `parse.js` is pure and can be tested against saved HTML.
+- `cloudfunctions/getNews/`: reads `news/latest` and returns the feed to the mini program.
+- `miniprogram/utils/news.js`: normalizes and caches the feed under `qiushi-news-feed-v1`, shares one in-flight request between the 动态 and 今日 pages, and falls back to cache → bundled `newsItems`.
+- `miniprogram/config.js`: `cloudEnv` must be filled with the cloud environment ID; when empty, the app uses bundled news and makes no cloud calls. `project.config.json` has `cloudfunctionRoot`.
+- Cloud function dependencies: `wx-server-sdk`, `axios`, `cheerio`, `acorn`. Set the `refreshNews` function timeout to 20–60 seconds in the cloud console; upload the timer trigger separately after deploying the function.
+- Only official sources are allowed. Media items are included only when collected by the ZJU homepage and must keep their media source label. Store only headline, date, category, short excerpt, and original link; do not cache full articles or images.
+
 ### Assets
 
 - `.asset-src/` holds the SVG masters: `scenes/*.svg` (720×420), `tabs/*.svg` (64×64), `brand.svg` (96×96). The web app draws the scenes inline; the mini program uses the PNG exports in `miniprogram/assets/` at those pixel sizes. There is no checked-in generation script, so artwork changes mean updating three places: the SVG master, the inline SVG data in `content.js`, and the exported PNG.
@@ -86,6 +95,6 @@ The role toggle is demo-only but the privacy semantics are the product's core sa
 ### Product/content constraints
 
 - UI copy is Chinese and intentionally gentle and non-pressuring ("丧气也不需要被修改", "踮踮脚能够到"). Keep that tone in every new string, empty state, and confirmation; do not introduce competitive, diagnostic, or motivational-push language.
-- The news feed is a **static snapshot of official ZJU content** (dated 2026-12-04), not a live API. Do not invent news items or use non-official sources; link to the official pages already collected in `resources`.
+- The mini program news feed is refreshed weekly by the cloud function described above; `miniprogram/utils/data.js` `newsItems` (dated 2026-12-04) is only the offline fallback and the web app's static snapshot. Do not invent news items or use non-official sources; link to the official pages already collected in `resources`. Keep the four categories and the middle-school-appropriate filter.
 - Admission-related screens carry explicit disclaimers that policies change and official sources for the actual year govern. Do not remove these.
-- Persistence is local-only and labeled as a demo in the UI; privacy guarantees are simulated. Do not present them as real account-level security without a backend.
+- Personal persistence is local-only; the news pipeline stores only public headline/date/short excerpt/link data in the cloud database and must not record user identities (`traceUser: false`, no OPENID logging). Do not present local privacy as account-level security without a backend.

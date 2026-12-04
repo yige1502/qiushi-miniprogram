@@ -1,44 +1,78 @@
-const { newsItems, resources } = require("../../utils/data");
+const { resources } = require("../../utils/data");
+const newsRepo = require("../../utils/news");
 const { syncRole, changeRole } = require("../../utils/role");
 const { copyOfficialLink } = require("../../utils/link");
 
 const CATEGORY_CLASS = {
   "校园生活": "campus",
-  "科研": "research",
-  "招生": "admission",
+  "讲座活动": "lecture",
+  "科研故事": "research",
+  "招生信息": "admission",
 };
 
 function withCategoryClass(items) {
   return items.map((item) => ({ ...item, categoryClass: CATEGORY_CLASS[item.category] || "general" }));
 }
 
+const initialFeed = newsRepo.getInitialFeed();
+
 Page({
   data: {
     role: "child",
-    filters: ["全部", "校园生活", "科研", "招生"],
+    filters: ["全部", "校园生活", "讲座活动", "科研故事", "招生信息"],
     activeFilter: "全部",
-    filteredNews: withCategoryClass(newsItems),
+    allNews: withCategoryClass(initialFeed.items),
+    filteredNews: withCategoryClass(initialFeed.items),
+    snapshotLabel: initialFeed.snapshotLabel,
+    feedState: initialFeed.state,
     resources,
     showNews: false,
     selectedNews: null,
   },
 
+  onLoad() {
+    this.applyFeed(newsRepo.getInitialFeed());
+  },
+
   onShow() {
     syncRole(this);
+    this.loadNews();
   },
 
   onRoleChange(event) {
     changeRole(this, event.detail.role);
   },
 
+  loadNews() {
+    newsRepo.refresh().then((feed) => {
+      if (feed) this.applyFeed(feed);
+    });
+  },
+
+  applyFeed(feed) {
+    const allNews = withCategoryClass(feed.items);
+    const filteredNews = this.data.activeFilter === "全部"
+      ? allNews
+      : allNews.filter((item) => item.category === this.data.activeFilter);
+    this.setData({
+      allNews,
+      filteredNews,
+      snapshotLabel: feed.snapshotLabel,
+      feedState: feed.state || "remote",
+    });
+  },
+
   filterNews(event) {
     const filter = event.currentTarget.dataset.filter;
-    const filteredNews = filter === "全部" ? newsItems : newsItems.filter((item) => item.category === filter);
-    this.setData({ activeFilter: filter, filteredNews: withCategoryClass(filteredNews) });
+    const filteredNews = filter === "全部"
+      ? this.data.allNews
+      : this.data.allNews.filter((item) => item.category === filter);
+    this.setData({ activeFilter: filter, filteredNews });
   },
 
   openNews(event) {
-    const item = newsItems.find((news) => news.id === event.currentTarget.dataset.id);
+    const item = this.data.allNews.find((news) => news.id === event.currentTarget.dataset.id);
+    if (!item) return;
     this.setData({ selectedNews: item, showNews: true });
   },
 

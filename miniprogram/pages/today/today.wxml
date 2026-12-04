@@ -37,6 +37,7 @@
 
   <view class="today-section news-section">
     <view class="subsection-heading"><text class="subsection-title">这一周，浙大也在向前</text><button class="all-news" bindtap="goNews">全部动态</button></view>
-    <button class="news-teaser" hover-class="card-hover" bindtap="goNews"><view class="news-teaser-meta"><text class="news-category">{{featured.category}}</text><text>{{featured.date}} · 近期浙大动态</text></view><text class="news-teaser-title">{{featured.title}}</text><text class="news-teaser-summary">{{featured.summary}}</text><text class="news-teaser-more">看看这一周 →</text></button>
+    <button wx:if="{{featured}}" class="news-teaser" hover-class="card-hover" bindtap="goNews"><view class="news-teaser-meta"><text class="news-category">{{featured.category}}</text><text>{{featured.shortDate}} · 近期浙大动态</text></view><text class="news-teaser-title">{{featured.title}}</text><text class="news-teaser-summary">{{featured.summary}}</text><text class="news-teaser-more">看看这一周 →</text></button>
+    <view wx:else class="empty-state">本周内容正在同步，过一会儿再来看看。</view>
   </view>
 </view>
